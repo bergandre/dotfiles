@@ -15,11 +15,20 @@ Content is mostly shell scripts and config files — no build, no tests.
 
 - `zsh/` — zsh config: `.zshrc`, `.zshenv`, `.zprofile`, `.aliases`,
   `.functions`; prompt is starship (`starship/starship.toml`).
-- `hypr/` — Hyprland configs for the Arch machine (`hyprland.conf`,
-  `hypridle.conf`, `hyprlock.conf`, `hyprback.conf`).
+- `hypr/` — Hyprland configs for the Arch machine (`hyprland.lua`, `wow.lua`,
+  `hypridle.conf`, `hyprlock.conf`).
+- `waybar/` — bar for the Arch machine; `waybar/scripts/` holds its modules.
 - `nvim/` — Neovim config (lazy.nvim, `init.lua`).
-- `mac_stuff/` — macOS hotkeys/tiling: skhd configs and `.yabairc`;
-  `switchstuff.sh` swaps home/office skhd profiles by renaming files.
+- `mac_stuff/` — macOS hotkeys/tiling: one `.skhdrc` and `.yabairc`, plus mac
+  scripts (wallpaper, media toasts, audio output).
+- `sketchybar/` — the mac bar, laid out like waybar; its plugins are bash 3.2
+  ports of `waybar/scripts/`. `sketchybar/env.local` (gitignored) holds the
+  work proxy for scripts started by sketchybar/skhd.
+- `hammerspoon/` — only draws toasts (the mac stand-in for mako).
+- `borders/`, `karabiner/` — window borders and the caps → hyper remap.
+- `matugen/` — wallpaper colours; `config.toml` is linux, `config-mac.toml` mac.
+- `link.sh` — symlinks everything into place; branches on `uname` (the mac
+  skips git and claude, those are the work ones there).
 - `browser-app-shortcuts/` — script launching chromium instances as app windows
   with separate profiles.
 - `claude/` — Claude Code global config mirrored into the repo.
@@ -31,8 +40,10 @@ Content is mostly shell scripts and config files — no build, no tests.
   "clean up" surrounding code.
 - Shell scripts use `#!/bin/bash`, are short and imperative; keep new ones in
   the same spirit.
-- Arch package management is `pacman`/`yay`; Hyprland variables use the
-  `$name = value` style already present in `hyprland.conf`.
+- Arch package management is `pacman`/`yay`; the Hyprland config is Lua
+  (`hyprland.lua`).
+- Mac scripts must run on `/bin/bash` 3.2: no `mapfile`, `EPOCHREALTIME`,
+  `date -d`, `stat -c`, `flock`.
 - Configs reference absolute paths (`/home/supernova/...`, `$HOME/...`) — keep
   whichever form the surrounding file already uses.
 - Machine- and work-specific files are gitignored (see `.gitignore`, e.g.

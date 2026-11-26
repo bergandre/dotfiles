@@ -4,6 +4,7 @@
 
 # repo = directory of this script, wherever it was cloned
 DOTFILES="$(dirname "$(realpath "$0")")"
+OS="$(uname)"
 
 link() {
   SRC="$DOTFILES/$1"
@@ -28,14 +29,30 @@ link zsh/.zshenv "$HOME/.zshenv"
 link zsh/.zprofile "$HOME/.zprofile"
 link zsh/.aliases "$HOME/.aliases"
 
+## ~/.config
+DIRS="ghostty lsd matugen nvim"
+[ "$OS" = Linux ] && DIRS="$DIRS hypr mako uwsm waybar"
+[ "$OS" = Darwin ] && DIRS="$DIRS borders karabiner sketchybar"
+for DIR in $DIRS; do
+  link "$DIR" "$HOME/.config/$DIR"
+done
+
+## macos: everything below this block is linux only
+# git and claude are not linked on the mac, those are the work ones there
+if [ "$OS" = Darwin ]; then
+  link mac_stuff/.skhdrc "$HOME/.skhdrc"
+  link mac_stuff/.yabairc "$HOME/.yabairc"
+  link hammerspoon "$HOME/.hammerspoon"
+  link mac_stuff/com.user.random-wallpaper.plist "$HOME/Library/LaunchAgents/com.user.random-wallpaper.plist"
+  echo
+  echo "# wallpaper every 4h, run once:"
+  echo "launchctl bootstrap gui/\$UID ~/Library/LaunchAgents/com.user.random-wallpaper.plist"
+  exit
+fi
+
 ## git
 link git/.gitconfig "$HOME/.gitconfig"
 link git/ignore "$HOME/.config/git/ignore"
-
-## ~/.config
-for DIR in ghostty hypr lsd mako matugen nvim uwsm waybar; do
-  link "$DIR" "$HOME/.config/$DIR"
-done
 
 ## pipewire
 link pipewire/client.conf.d/app-routing.conf "$HOME/.config/pipewire/client.conf.d/app-routing.conf"

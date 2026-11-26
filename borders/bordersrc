@@ -1,0 +1,16 @@
+#!/bin/bash
+
+active_color=0xffe2e2e3
+inactive_color=0xff414550
+# colors from the wallpaper (matugen) replace the two above
+[ -f "$HOME/.config/borders/matugen-colors" ] && source "$HOME/.config/borders/matugen-colors"
+
+options=(
+	style=round
+	width=6.0
+	hidpi=off
+	active_color=$active_color
+	inactive_color=$inactive_color
+)
+
+borders "${options[@]}"

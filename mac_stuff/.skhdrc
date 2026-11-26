@@ -24,6 +24,10 @@ ctrl + alt - down  : yabai -m window --swap south; sketchybar --trigger window_f
 # Toggle full screen
 cmd - f : yabai -m window --toggle zoom-fullscreen; sketchybar --trigger window_focus
 
+# Close window / kill its app (like Hyprland's SUPER+Q / SUPER+SHIFT+Q)
+cmd - q : yabai -m window --close
+shift + cmd - q : kill -9 $(yabai -m query --windows --window | jq -r '.pid')
+
 # Resize windows with keys
 cmd + alt - h : yabai -m window --resize left:-20:0; sketchybar --trigger window_focus
 cmd + alt - l : yabai -m window --resize right:20:0; sketchybar --trigger window_focus
@@ -93,7 +97,7 @@ shift + alt - 8 : yabai -m window --space 18; yabai -m space --focus 18; sketchy
 shift + alt - 9 : yabai -m window --space 19; yabai -m space --focus 19; sketchybar --trigger windows_on_spaces
 shift + alt - 0 : yabai -m window --space 20; yabai -m space --focus 20; sketchybar --trigger windows_on_spaces
 
-cmd - delete      : yabai -m space --focus 18; sketchybar --trigger window_focus
+cmd - delete      : yabai -m space --focus 16; sketchybar --trigger window_focus
 cmd - pageup      : yabai -m space --focus 17; sketchybar --trigger window_focus
 cmd - pagedown    : yabai -m space --focus 18; sketchybar --trigger window_focus
 cmd - home        : yabai -m space --focus 19; sketchybar --trigger window_focus
@@ -119,26 +123,38 @@ shift + cmd - 8 : yabai -m window --space 8; yabai -m space --focus 8; sketchyba
 shift + cmd - 9 : yabai -m window --space 9; yabai -m space --focus 9; sketchybar --trigger windows_on_spaces
 shift + cmd - 0 : yabai -m window --space 10; yabai -m space --focus 10; sketchybar --trigger windows_on_spaces
 shift + cmd - delete      : yabai -m window --space 16; yabai -m space --focus 16; sketchybar --trigger windows_on_spaces
-shift + cmd - pageup      : yabai -m window --space 17; yabai -m space --focus 19; sketchybar --trigger windows_on_spaces
-shift + cmd - pagedown    : yabai -m window --space 18; yabai -m space --focus 20; sketchybar --trigger windows_on_spaces
-shift + cmd - home        : yabai -m window --space 19; yabai -m space --focus 17; sketchybar --trigger windows_on_spaces
-shift + cmd - end         : yabai -m window --space 20; yabai -m space --focus 18; sketchybar --trigger windows_on_spaces
+shift + cmd - pageup      : yabai -m window --space 17; yabai -m space --focus 17; sketchybar --trigger windows_on_spaces
+shift + cmd - pagedown    : yabai -m window --space 18; yabai -m space --focus 18; sketchybar --trigger windows_on_spaces
+shift + cmd - home        : yabai -m window --space 19; yabai -m space --focus 19; sketchybar --trigger windows_on_spaces
+shift + cmd - end         : yabai -m window --space 20; yabai -m space --focus 20; sketchybar --trigger windows_on_spaces
 
 shift + cmd - 0x21 : wid=$(yabai -m query --windows --window | jq -r '.id'); yabai -m window "$wid" --space prev; yabai -m space --focus prev; yabai -m window --focus "$wid"; sketchybar --trigger windows_on_spaces; sketchybar --trigger window_focus
 shift + cmd - 0x1E : wid=$(yabai -m query --windows --window | jq -r '.id'); yabai -m window "$wid" --space next; yabai -m space --focus next; yabai -m window --focus "$wid"; sketchybar --trigger windows_on_spaces; sketchybar --trigger window_focus
 
 # # --- Spotify Controls ---
-hyper - space : osascript -e 'tell application "Spotify" to playpause'
-hyper - right : osascript -e 'tell application "Spotify" to next track'
-hyper - left : osascript -e 'tell application "Spotify" to previous track'
-hyper - up : osascript -e 'tell application "Spotify" to set sound volume to (sound volume + 10)'
-hyper - down : osascript -e 'tell application "Spotify" to set sound volume to (sound volume - 10)'
+hyper - space : $HOME/repositories/dotfiles/mac_stuff/media-toast.sh music play-pause
+hyper - right : $HOME/repositories/dotfiles/mac_stuff/media-toast.sh music next
+hyper - left : $HOME/repositories/dotfiles/mac_stuff/media-toast.sh music previous
+hyper - up : $HOME/repositories/dotfiles/mac_stuff/media-toast.sh music volume 10+
+hyper - down : $HOME/repositories/dotfiles/mac_stuff/media-toast.sh music volume 10-
 
-# # --- YouTube Controls (Now Playing, needs: brew install nowplaying-cli) ---
-hyper - k : nowplaying-cli togglePlayPause
-hyper - n : nowplaying-cli next
-hyper - p : nowplaying-cli previous
-hyper - 1 : t=$(nowplaying-cli get elapsedTime); nowplaying-cli seek $(( ${t%.*} - 5 ))
-hyper - 2 : t=$(nowplaying-cli get elapsedTime); nowplaying-cli seek $(( ${t%.*} + 5 ))
+# # --- YouTube Controls (Now Playing, needs: brew install media-control) ---
+hyper - k : $HOME/repositories/dotfiles/mac_stuff/media-toast.sh now play-pause
+hyper - n : $HOME/repositories/dotfiles/mac_stuff/media-toast.sh now next
+hyper - p : $HOME/repositories/dotfiles/mac_stuff/media-toast.sh now previous
+hyper - 1 : $HOME/repositories/dotfiles/mac_stuff/media-toast.sh now position 5-
+hyper - 2 : $HOME/repositories/dotfiles/mac_stuff/media-toast.sh now position 5+
 hyper - 3 : osascript -e 'set volume output volume ((output volume of (get volume settings)) - 10)'
 hyper - 4 : osascript -e 'set volume output volume ((output volume of (get volume settings)) + 10)'
+
+# # --- Audio output (toast through hammerspoon) ---
+hyper - delete : $HOME/repositories/dotfiles/mac_stuff/audio-out.sh arctis
+hyper - home : $HOME/repositories/dotfiles/mac_stuff/audio-out.sh monitor
+hyper - end : $HOME/repositories/dotfiles/mac_stuff/audio-out.sh speakers
+
+# # --- Bar ---
+hyper - o : sketchybar --bar hidden=toggle
+
+# # --- Magic scratchpad (Hyprland's SUPER+S; cmd+s stays save here) ---
+hyper - m : $HOME/repositories/dotfiles/mac_stuff/magic.sh
+hyper - r : $HOME/repositories/dotfiles/mac_stuff/magic.sh recover

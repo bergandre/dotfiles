@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- new wallpaper + colors at login and every 4 hours: the mac twin of systemd-services/random-wallpaper.timer -->
+<plist version="1.0">
+<dict>
+    <key>Label</key>
+    <string>com.user.random-wallpaper</string>
+    <key>ProgramArguments</key>
+    <array>
+        <string>/bin/bash</string>
+        <string>-c</string>
+        <string>exec "$HOME/repositories/dotfiles/mac_stuff/random-wallpaper.sh"</string>
+    </array>
+    <key>EnvironmentVariables</key>
+    <dict>
+        <key>PATH</key>
+        <string>/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin</string>
+    </dict>
+    <key>RunAtLoad</key>
+    <true/>
+    <key>StartInterval</key>
+    <integer>14400</integer>
+    <key>StandardOutPath</key>
+    <string>/tmp/random-wallpaper.log</string>
+    <key>StandardErrorPath</key>
+    <string>/tmp/random-wallpaper.log</string>
+</dict>
+</plist>

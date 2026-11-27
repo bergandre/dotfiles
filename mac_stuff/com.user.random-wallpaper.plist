@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-<!-- new wallpaper + colors at login and every 4 hours: the mac twin of systemd-services/random-wallpaper.timer -->
+<!-- new wallpaper + colors at login, every 4 hours and when the wallpapers repo changes (pull, commit):
+     the mac twin of systemd-services/random-wallpaper.timer -->
 <plist version="1.0">
 <dict>
     <key>Label</key>
@@ -20,6 +21,11 @@
     <true/>
     <key>StartInterval</key>
     <integer>14400</integer>
+    <!-- launchd does not expand $HOME here -->
+    <key>WatchPaths</key>
+    <array>
+        <string>/Users/taavaanj/repositories/wallpapers/.git/logs/HEAD</string>
+    </array>
     <key>StandardOutPath</key>
     <string>/tmp/random-wallpaper.log</string>
     <key>StandardErrorPath</key>

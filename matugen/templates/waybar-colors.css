@@ -16,3 +16,13 @@
 @define-color wind_mild {{colors.yellow_source.default.hex | set_saturation: 60.0 | set_lightness: 72.0}};
 @define-color wind_strong {{colors.orange_source.default.hex | set_saturation: 60.0 | set_lightness: 72.0}};
 @define-color wind_extreme {{colors.error.default.hex}};
+
+/* temperature ranges (weather.sh temp_of): red/orange/yellow above 5°, below that fixed hues from pale ice to magenta */
+@define-color temp_hot {{colors.error.default.hex}};
+@define-color temp_warm {{colors.orange_source.default.hex | set_saturation: 60.0 | set_lightness: 72.0}};
+@define-color temp_mild {{colors.yellow_source.default.hex | set_saturation: 60.0 | set_lightness: 72.0}};
+@define-color temp_chilly {{colors.blue_source.default.hex | set_hue: 185.0 | set_saturation: 50.0 | set_lightness: 85.0}};
+@define-color temp_frost {{colors.blue_source.default.hex | set_hue: 180.0 | set_saturation: 55.0 | set_lightness: 68.0}};
+@define-color temp_cold {{colors.blue_source.default.hex | set_hue: 222.0 | set_saturation: 80.0 | set_lightness: 74.0}};
+@define-color temp_bitter {{colors.blue_source.default.hex | set_hue: 262.0 | set_saturation: 80.0 | set_lightness: 78.0}};
+@define-color temp_extreme {{colors.blue_source.default.hex | set_hue: 305.0 | set_saturation: 70.0 | set_lightness: 76.0}};

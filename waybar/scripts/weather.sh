@@ -1,8 +1,8 @@
 #!/bin/bash
-# Riga weather from open-meteo (no api key): condition, feels-like, wind
+# Riga weather from open-meteo (no api key): condition, actual and feels-like temp, wind
 # every bar runs its own copy, so the api response is cached and fetched at most every 10 min
 # notifies when precipitation starts or stops (checked only by the copy that fetched)
-# colors: rain blue, wind grey/white/yellow/orange/red by strength (from matugen's colors.css)
+# colors: rain blue, wind grey/white/yellow/orange/red by strength, temps red/orange/yellow when warm, ice..blue..violet..magenta by cold (from matugen's colors.css)
 
 url='https://api.open-meteo.com/v1/forecast?latitude=56.95&longitude=24.11&timezone=Europe%2FRiga&wind_speed_unit=ms&current=temperature_2m,apparent_temperature,weather_code,wind_speed_10m,wind_gusts_10m,relative_humidity_2m,is_day'
 cache=$XDG_RUNTIME_DIR/waybar-weather.json
@@ -43,6 +43,20 @@ wind_of() {
   fi
 }
 
+# temperature ranges (°C, rounded) -> color name in colors.css:
+# hot 22+, warm 15..21, mild 5..14, chilly 0..4, frost -5..-1, cold -10..-6, bitter -15..-11, extreme -16 and below
+temp_of() {
+  if   (( $1 >= 22 ));  then tlevel=hot
+  elif (( $1 >= 15 ));  then tlevel=warm
+  elif (( $1 >= 5 ));   then tlevel=mild
+  elif (( $1 >= 0 ));   then tlevel=chilly
+  elif (( $1 >= -5 ));  then tlevel=frost
+  elif (( $1 >= -10 )); then tlevel=cold
+  elif (( $1 >= -15 )); then tlevel=bitter
+  else                       tlevel=extreme
+  fi
+}
+
 # WMO codes 51+ are drizzle/rain/sleet/snow/showers/storm, below that is dry
 # state file holds "wet|dry word" so "stopped" can name what stopped
 notify_change() {
@@ -72,9 +86,9 @@ if [[ ! -f $cache ]] || (( EPOCHSECONDS - $(stat -c %Y "$cache") > 600 )); then
 fi
 [ -f "$cache" ] || exit 0
 
-IFS=$'\t' read -r code day feels temp wind gusts hum < <(
+IFS=$'\t' read -r code day feels temp tempr wind gusts hum < <(
   jq -r '.current | [.weather_code, .is_day, (.apparent_temperature | round),
-    .temperature_2m, (.wind_speed_10m | round), (.wind_gusts_10m | round), .relative_humidity_2m] | @tsv' "$cache"
+    .temperature_2m, (.temperature_2m | round), (.wind_speed_10m | round), (.wind_gusts_10m | round), .relative_humidity_2m] | @tsv' "$cache"
 )
 [ -z "$code" ] && exit 0
 
@@ -84,12 +98,19 @@ windicon=$'\Uf059d'
 rain=$(color_of rain)
 windc=$(color_of "wind_$level")
 
-# condition is blue while it rains/snows, wind takes its strength color
-cond="$icon $word"
+# condition icon (the word is in the tooltip) is blue while it rains/snows, wind takes its strength color
+cond="$icon"
 (( code >= 51 )) && cond="<span color='$rain'>$cond</span>"
+
+# actual temp, then feels-like: both in the color of the actual temp's range, feels-like a bit dimmed (pango alpha)
+# feels-like is dropped when it rounds to the same number
+temp_of "$tempr"
+tempc=$(color_of "temp_$tlevel")
+temps="<span color='$tempc'>"$'\Uf050f'" ${tempr}°</span>"
+(( feels != tempr )) && temps+=" <span color='$tempc' alpha='65%'>"$'\Uf02e6'" ${feels}°</span>"
 
 [ -n "$fetched" ] && notify_change
 
-jq -cn --arg text "$cond ${feels}° <span color='$windc'>$windicon $wind m/s</span>" \
+jq -cn --arg text "$cond $temps <span color='$windc'>$windicon $wind m/s</span>" \
   --arg tooltip "Riga: $word"$'\n'"${temp}°C, feels like ${feels}°"$'\n'"Wind $wind m/s ($level), gusts $gusts m/s"$'\n'"Humidity $hum%" \
   '{text: $text, tooltip: $tooltip}'

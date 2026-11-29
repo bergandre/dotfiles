@@ -109,7 +109,7 @@ def atlasloot_bosses(dungeon):
     s = ATLASLOOT.read_text(errors="replace")
     keys = re.findall(r'data\["([^"]+)"\]\s*=\s*\{', s)
     want = re.sub(r"[^a-z]", "", dungeon.lower())
-    key = next((k for k in keys if want in k.lower()), None)
+    key = next((k for k in keys if want in re.sub(r"[^a-z]", "", k.lower())), None)
     if not key:
         sys.exit(f"No AtlasLoot Forever entry matching '{dungeon}'. Keys: {', '.join(keys)}")
     start = s.index(f'data["{key}"]')

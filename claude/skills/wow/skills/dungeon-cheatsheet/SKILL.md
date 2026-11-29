@@ -33,9 +33,9 @@ There is no separate tactics note: the map's banners show the map data. Game dat
 2. `tactics.py` - ability cards, guide text, art (section 2)
 3. write `map/<Dungeon> map data.md` (section 3) incl. W/P upgrades (section 3b)
 4. `loot_note.py` - loot note + `## Loot` embed in the main note
-5. main note: frontmatter pins + **route** (required), TLDR (section 4); quests note via `dungeon-quests`
+5. main note: frontmatter pins + **route** (required), TLDR + `## Stages` chapters in the map data (section 3); quests note via `dungeon-quests`
 6. `interactive_map.py` - map + banners, `--preview` the route (section 5)
-Done = route on the map, TLDR, map, loot, quests note.
+Done = route on the map, TLDR, chapters, map, loot, quests note.
 Scripts live in `~/.claude/skills/wow/skills/dungeon-cheatsheet/`; run them with `python3 -I`.
 
 ## 1. Collect data
@@ -86,6 +86,10 @@ python3 -I tactics.py "<Dungeon>" [--slug <slug>] [--force]
   Prints each mob's guide lines and method's flags (e.g. `important` = the whole mob is dangerous).
   `! important` line = abilities the guide text stresses ("main mechanic", "dangerous", "deadly"...;
   no site tags single abilities) -> flag them `ej-important` (red frame); add others by judgement.
+  No method.gg page (404: Zul'Farrak and every dungeon above Uldaman, 2026-11-29) -> falls back to Classic Wowhead:
+  FDJ boss npcID -> zone -> each elite / rare mob's Abilities tab (no guide text, no renders, non-elite adds are
+  skipped - build their cards with `gen_abilities.build`). A boss whose list equals another's (Velratha = Zum'rah)
+  is a Wowhead copy: mark it unconfirmed. `--method-slug` when the sites disagree on the slug (`--slug zulfarrak`).
 - warcrafttavern (Forever page, then Classic): intro + Tank / Healer / Damage Dealers text.
 - art: foreverchanges portraits -> `art/<Boss>.webp`; DungeonJournal addon pencil sketch (few bosses) ->
   `art/<Boss> sketch.png`; method.gg model render per mob/boss tile -> `art/method/<tile>.jpg` (trash banners,
@@ -98,16 +102,59 @@ needs other classes. Spell tooltips beat guide prose (e.g. Dominate Mind tooltip
 Style of the `notes` skill: cheatsheet, no prose, no sources. Line 2 = the flag legend. Starts with
 `## TLDR` (-> `map/<Dungeon> tldr.md`, embedded at the top of the main note):
 ```
-- <4-6 bullets: what kills you here and what to do - boss order + which to skip, the dungeon-wide threat
-  (disease/poison/fear/stealth packs), the pack to kill first, the hardest boss's key move, quest objectives inside.
-  Role-general ("the tank"/"healer"). No level range / location / W-P legend lines - they carry no info>
+- **Bring:** <classes / abilities the dungeon demands, 3-6 words of why each: dispel type, kicker, AoE, off-heal>
+- **Ask the group:** <icon> [[<Item>]] — <key / summon item / attunement someone must own, what is lost without it, where it comes from>
+- **Don't miss:**
+  - <one bullet per item - order traps and one-time chances that cost the run: "talk to X before Y", "drink before the event">
+- **Quests:** <n of m done in one clear; which is not>
+  - <Quest> — <the one action inside: "click the tablet next to **Boss**", "loot **Boss**"> [+ can the whole group finish it in one run]
 ```
+**The blind-run test** (user, 2026-11-29: "the text is too much, it's not a TLDR"): a line stays only if a group that
+walks in blind and just kills everything would lose something without it - a wipe, a missed quest, a boss that can't be
+summoned, a wasted run. Out: the route and boss order (the map shows them), per-boss tactics and kill orders (the
+banners), anything every dungeon has. 4 lines + one short line per quest, each line one sentence; a label with nothing
+to say is dropped (no key item -> no "Ask the group"). Keep it honest for a full 5-man group, not only the duo.
+- **Bring** comes from the dispel / interrupt flags in the map data: name the debuff that forces it.
+- **Ask the group**: the exact item as `![[icon|inline]] [[Item]]` (card in `items/`, make it with `notes/gen_cards.py`)
+  -> quality-coloured name, hover tooltip, click opens the card.
+- **Quests**: from `notes/<Dungeon> quests.md`. Collect quests get the numbers: amount, drop rate (Wowhead Classic
+  `item=<id>` `dropped-by` listview, curl with UA `Mozilla/5.0`; say "Classic rate") -> kills needed -> "one run for
+  everyone" or "several runs". Pick-up / turn-in places stay in the quests note.
+Indented bullets render as sub-lines (a quest line whose name - text before ` — `, `(Horde)` ignored - matches a
+`- [ ] <Quest> — ...` line of the quests note gets a quest-log hover card: level, description (`objective` / `note` of the quest in FDJ `Data/Dungeons.lua`,
+matched by name), pick up + turn in from the quests note, rewards), `**Label:**` (ends with a colon) as a gold label.
 Write every boss / trash mob as `**<Name>**` -> portrait chip that jumps to its banner (matched by shared words, plural
 s ignored: `**Necromancers**` -> Kirin Tor Necromancer; no match = plain bold). Abilities as
 `![[<icon>|inline]] [[<Ability>]]` -> hover icon. Under the bullets interactive_map.py adds **Big drops** by itself:
 boss upgrades >= `BIG` % (40), empty slots and every weapon upgrade from `upgrades.json`, with the boss chip and the classes that would roll
 Need (`loot_note.py` `rivals()`: armor/weapon type ∩ stats, minus W/P) - so the user picks the group around them
-(wand wanted -> no warlock). Run loot_note.py first. Then `## Pulls — kill order` (shown as the numbered "Kill order" row above the trash banners):
+(wand wanted -> no warlock). Run loot_note.py first. The user's gear notes win over the computed %: every boss drop
+listed in `characters/<Char>/<Spec>/*.md` option tables (rows without ✓, from the band marked "now" on; also parts named
+in the row's Source) is a Big drop labelled "<Spec> option" - the Prot 1H / shield set is never scored, it only gets in
+this way (Ripsaw was missing, 2026-11-29). With a two-hander worn, a 1H is compared to the two-hander and off-hand
+pieces are skipped; an empty slot counts only for an item with stats the char values. Then `## Stages` - **the note reads like a novel** (user, 2026-11-29): one chapter per stretch of the run, in walking
+order. A number on the map (every boss pin carries its chapter's number) jumps to that chapter; each chapter has
+"next: N ›". Under the map: chapter chips, the kill-order row, then per chapter: story, notes, "Trash here", the boss
+banners, "Quests done here". Reference: `dungeons/Zul'Farrak/`.
+```
+### <n>. <Title>[ — optional]
+<1-2 sentences: where you walk from the last chapter, what happens here>
+- bosses: <Boss>, <Boss>          <- names of the `## N. Boss` sections, fight order
+- mobs: <Mob>, <Mob>              <- names of `## Trash` lines met here; full banner at the first chapter that
+                                     names it (dangerous first), later chapters show a jump chip under "again:"
+- quest: <Quest> — <what to do here>   <- quest-log hover card like in the TLDR
+- kill: <first> → <next> → <last>      <- required in every chapter (user, 2026-11-29): the kill order for this
+                                          stretch with the adds in it - totems / summoned adds / boss guards / event
+                                          waves and the boss itself, split on " → "; shown as a numbered "Kill order" row
+- <anything else = a warning line>
+```
+A chapter = what you do between two breathers: usually one boss + the trash before it; an event (pyramid) or a
+shared fight (Ruuzlu + Chief) stays in one. Rares go into the chapter they stand in. Trash that is the same mix
+everywhere goes into chapter 1 ("learn them here"); only location-bound mobs (basilisks, zombies) into later ones -
+don't invent what each pack holds. Collect quests: a line where they start and one at the end ("count the vials").
+Bosses / mobs no chapter names land in "Not in a chapter" (the script warns about unknown names). Without
+`## Stages` the old layout (all bosses, then all trash) is used - add stages when a dungeon is next touched.
+Then `## Pulls — kill order` (shown as the numbered "Kill order" row above the trash banners):
 ```
 Any trash pack, top first. You have no CC, so the kill order does the job of CC:
 1. <inline icon> [[<totem/ability>]] or **<Mob>** — <why first>          <- totems, stunners, healers, mana burners, summoners, melee last

@@ -33,6 +33,7 @@ frontmatter `route:` = the run path, entrance first, then every turn / boss in k
 Drawn as a dashed red line with direction arrows under the pins. `--preview PNG` writes the map with
 route + pin dots burnt in (to Read and check positions).
 """
+import os
 import argparse
 import json
 import base64
@@ -45,6 +46,8 @@ import yaml
 from pathlib import Path
 
 VAULT = Path("~/Documents/obsidian/gaming/Wow_FOREVER").expanduser()
+FDJ_DUNGEONS = Path(os.environ.get("WOW_REPO", "~/repositories/wow-forever-addon-settings")).expanduser() / \
+    "Interface/AddOns/ForeverDungeonJournal/Data/Dungeons.lua"
 SITE = "https://foreverchanges.pro"
 UA = {"User-Agent": "Mozilla/5.0 (X11; Linux x86_64) wow-cheatsheet"}
 CACHE = Path("~/.cache/wow-bosses").expanduser()
@@ -132,6 +135,32 @@ def parse_trash(lines):
     return mobs
 
 
+def parse_stages(text):
+    """`## Stages` of the map data -> the run as chapters, in walking order:
+    `### N. Title`, story lines, `- bosses: A, B`, `- mobs: X, Y` (trash banner names), `- quest: <Quest> — what to do`,
+    `- kill: A → B → C` (the chapter's kill order, adds included), other bullets = notes."""
+    sec = re.search(r"\n## Stages[^\n]*\n(.*?)(?=\n## |\Z)", text, re.S)
+    stages = []
+    for blk in re.split(r"\n### ", "\n" + sec.group(1))[1:] if sec else []:
+        head, *lines = blk.strip().splitlines()
+        m = re.match(r"(\d+)\.\s*(.+)$", head)
+        st = dict(num=m.group(1), title=m.group(2).strip(), story=[], bosses=[], mobs=[], quests=[], notes=[], kill=[])
+        for l in (l.strip() for l in lines if l.strip()):
+            km = re.match(r"- (bosses|mobs|quest): (.*)", l)
+            if km and km.group(1) == "quest":
+                st["quests"].append(km.group(2))
+            elif l.startswith("- kill: "):
+                st["kill"] += [x.strip() for x in l[8:].split(" → ") if x.strip()]
+            elif km:
+                st[km.group(1)] += [x.strip() for x in km.group(2).split(",") if x.strip()]
+            elif l.startswith("- "):
+                st["notes"].append(l[2:])
+            else:
+                st["story"].append(l)
+        stages.append(st)
+    return stages
+
+
 def method_art(folder, name):
     """art/method/<tile>.jpg (tactics.py) for a mob/boss name: the tile sharing the most words
     ("Dragonmaw Warder" -> "Dragonmaw Saboteur and Dragonmaw Warder"; plural s ignored)."""
@@ -153,9 +182,14 @@ def md_inline(t, icons, flags):
         if fm:
             out.append(f'<img class="wm-flag" src="{flags.get(fm.group(1), "")}">')
         elif am:
-            ic = icons.get(am.group(1), "")
+            ic, name = icons.get(am.group(1), ""), am.group(2)
+            if not (VAULT / "abilities" / f"{name}.md").exists() and (VAULT / "items" / f"{name}.md").exists():
+                # an item (key, quest item): quality-coloured name, click opens its card (wowmap-jump plugin)
+                out.append(f'<a class="wm-ab wm-item-ref" tabindex="0" data-wm-open="{html.escape(name)}"><img src="{ic}">'
+                           f'{item_tip(name, ic)}<span class="wm-q-{item_quality(name)}">{html.escape(name)}</span></a>')
+                continue
             out.append(f'<span class="wm-ab" tabindex="0"><img src="{ic}">'
-                       f'{item_tip(am.group(2), ic, "abilities")}</span> {html.escape(re.sub(r" [(]\\d+[)]$", "", am.group(2)))}')
+                       f'{item_tip(name, ic, "abilities")}</span> {html.escape(re.sub(r" [(]\\d+[)]$", "", name))}')
         else:
             out.append(html.escape(tok))
     return "".join(out)
@@ -332,6 +366,8 @@ def main():
     if loot.get("trash"):
         bosses.append(dict(num=None, name="Trash loot", lvl=None, tag="BoE, random", mech=[], loot=loot["trash"], abil=[]))
     order = kill_order(data_text)
+    stages = parse_stages(data_text)
+    stage_of = {n: st["num"] for st in stages for n in st["bosses"]}  # boss -> chapter number (shown on its pin)
     fm = frontmatter(note)
     extra = fm.get("pins") or []
     local_map = next((f for f in (ddir / str(fm["map"]), ddir / "map" / str(fm["map"])) if f.exists()),
@@ -410,9 +446,10 @@ def main():
                     '<span class="wm-sub">', '<span class="wm-sub">approx. position · ', 1)
             fc = face(b["name"])  # no portrait on the site (some rares) -> number badge only
             img = f'<img class="wm-face" src="{fc}">' if fc else ""
-            mark = f'{img}<b class="wm-num">{b["num"] or ""}</b>'
+            mark = f'{img}<b class="wm-num">{stage_of.get(b["name"], b["num"] or "") if stages else b["num"] or ""}</b>'
+            to = f"wm-{slug}-stage-{stage_of[b['name']]}" if b["name"] in stage_of else anchor(b["name"])
             if b["name"] in has_banner:
-                mark = f'<a class="wm-jump" href="#{anchor(b["name"])}" data-wm-jump="{anchor(b["name"])}">{mark}</a>'
+                mark = f'<a class="wm-jump" href="#{to}" data-wm-jump="{to}">{mark}</a>'
             out.append(f'<div class="{cls}" tabindex="0" style="left:{x}%;top:{y}%">{mark}'
                        f'<div class="wm-card">{c}</div></div>')
         else:
@@ -439,52 +476,163 @@ def main():
 
     flags = {f.stem[3:]: data_uri(f.read_bytes(), "png", 85, "28x28")
              for f in (VAULT / "abilities" / "icons").glob("ej-*.png")}
-    if any(b.get("roles") or b.get("abil") for b in bosses):  # boss banners: same look as the trash ones
-        out.append('<div class="wm-sect">Bosses</div><div class="wm-mobs wm-bosses">')
-        for b in bosses:
-            if not (b.get("roles") or b.get("abil")):
-                continue
-            f = method_art(main_note.parent, b["name"])
-            src = data_uri(f.read_bytes(), "jpeg", 82, "112x112") if f else face(b["name"])
-            img = (f'<span class="wm-mob-facebox">{f'<img class="wm-mob-face" src="{src}">' if src else ""}'
-                   f'<b class="wm-num">{b["num"] or ""}</b></span>')
-            lvl = f' <span class="wm-mob-lvl">{b["lvl"]}</span>' if b["lvl"] else ""
-            tag = f' <span class="wm-mob-lvl">{html.escape(b["tag"])}</span>' if b["tag"] else ""
-            body = [f'<span class="wm-mob-name">{html.escape(b["name"])}{lvl}{tag}</span>']
-            if b.get("sub"):
-                body.append(f'<span class="wm-mob-sub">{md_inline(b["sub"], icons, flags)}</span>')
-            body += [f'<span class="wm-run"><b>TLDR:</b> {html.escape(m)}</span>' for m in b["mech"][:1]]
-            for ab in b["abil"]:
-                ic = icons.get(ab["icon"], "")
-                name, _, eff = re.sub(ABIL, "", ab["raw"], count=1).partition("—")
-                body.append(f'<span class="wm-pt wm-abl"><span class="wm-ab{" wm-imp" if ab["imp"] else ""}" tabindex="0"><span class="wm-abi"><img src="{ic}">'
-                            f'{role_badges(ab["roles"], icons)}</span>{item_tip(ab["name"], ic, "abilities")}</span> '
-                            f'<b>{html.escape(re.sub(r" [(]\d+[)]$", "", ab["name"]))}</b>'
-                            f'{md_inline(re.sub(r"!\[\[ej-(tank|healer|dps)\.png\|inline\]\]", "", name), icons, flags)}'
-                            f'{" — " + md_inline(eff.strip(), icons, flags) if eff.strip() else ""}</span>')
-            body += [f'<span class="wm-do wm-do-{r}"><img class="wm-roleb" src="{flags.get(r, "")}">'
-                     f'{md_inline(t, icons, flags)}</span>' for r, t in b["roles"]]
-            out.append(f'<div class="wm-mob wm-boss" id="{anchor(b["name"])}" data-wm-id="{anchor(b["name"])}">{img}<div class="wm-mob-body">{"".join(body)}'
-                       f'</div><a class="wm-up-map" href="#wm-{slug}-map" data-wm-jump="wm-{slug}-map" title="back to the map">↑ map</a></div>')
-        out.append("</div>")
-    if trash:  # trash banners: portrait, name, danger points, what to do
-        out.append('<div class="wm-sect">Trash</div>')
-        if order:  # `## Pulls — kill order` of the map data: one numbered row above the banners
-            out.append('<div class="wm-order"><b>Kill order</b>' + "".join(
-                f'<span class="wm-ord"><i>{i}</i>{md_inline(t, icons, flags)}</span>' for i, t in enumerate(order, 1)) + "</div>")
-        out.append('<div class="wm-mobs">')
-        for m in trash:
-            f = method_art(main_note.parent, m["name"])
-            img = f'<img class="wm-mob-face" src="{data_uri(f.read_bytes(), "jpeg", 82, "112x112")}">' if f else ""
-            pts, acts = mob_points(m["raw"], icons, flags)
-            # plain spans, not <ul>: Obsidian restyles lists (markers, indents) inside notes
-            lis = "".join(f'<span class="wm-pt">{p}</span>' for p in pts) + "".join(
-                f'<span class="wm-do wm-do-{r}"><img class="wm-roleb" src="{flags.get(r, "")}">{t}</span>' if r
-                else f'<span class="wm-do">{t}</span>' for r, t in acts)
-            out.append(f'<div class="wm-mob{" wm-danger" if m["imp"] else ""}" id="{anchor(m["name"])}" '
-                       f'data-wm-id="{anchor(m["name"])}">{img}<div class="wm-mob-body">'
-                       f'<span class="wm-mob-name">{html.escape(m["name"])}</span>{lis}</div></div>')
-        out.append("</div>")
+    sanchor = lambda st: f"wm-{slug}-stage-{st['num']}"
+    # quest sub-lines (`  - <Quest> — ...`): hover = pick up / turn in / reward from notes/<Dungeon> quests.md
+    quests, qfile = {}, ddir / "notes" / f"{base} quests.md"
+    if qfile.exists():
+        plain = lambda t: re.sub(r"\[\[(?:[^\]|]*\|)?([^\]]+)\]\]", r"\1", re.sub(r"!\[\[[^\]]+\]\] ?", "", t)).strip()
+        sec = place = ""
+        for l in qfile.read_text().splitlines():
+            if l.startswith("## "):
+                sec = l[3:].strip().lower()
+            elif l.startswith("### "):
+                place = l[4:].strip()
+            elif l.startswith("- [") and sec == "pick up" and " — " in l:
+                q, rest = plain(l[5:]).split(" — ", 1)
+                quests[re.sub(r" [(].*", "", q)] = [("Pick up", f"{place} — {rest}")]
+            elif l.startswith("- [") and sec == "turn in":
+                for q in quests:
+                    if f": {q} →" in plain(l) or plain(l).endswith(f": {q}"):
+                        quests[q].append(("Turn in", plain(l[5:]).replace(f": {q}", "", 1)))
+
+    def journal_quest(name):
+        """Quest log text from the ForeverDungeonJournal addon (Data/Dungeons.lua): objective, levels, note, rewards."""
+        f = FDJ_DUNGEONS
+        if not f.exists():
+            return {}
+        for blk in re.split(r"\n    \},?\s*\{?\n", f.read_text()):
+            if f'name = "{name}",' in blk and "objective = " in blk:
+                g = lambda k: (re.search(rf'\b{k} = "((?:[^"\\\\]|\\\\.)*)"', blk) or [None, ""])[1].replace('\\"', '"')
+                n = lambda k: (re.search(rf"\b{k} = (\d+)", blk) or [None, ""])[1]
+                items = re.findall(r'\{\d+, "([^"]+)", \d+', (re.search(r"rewardItems = \{(.*?)\}\}", blk, re.S) or [None, ""])[1])
+                return dict(objective=g("objective"), note=g("note"), faction=g("faction"), level=n("level"),
+                            requires=n("requires"), xp=n("liveXPFallback"), money=g("rewardSummary"), items=items)
+        return {}
+
+    def quest_tip(line):
+        q, sep, rest = line.partition(" — ")
+        key = re.sub(r" [(].*", "", q)
+        if not sep or key not in quests:
+            return None
+        j, head = journal_quest(key), ""
+        if j:  # like the quest log: level line, description, then where / rewards
+            lv = " · ".join(x for x in (j["level"] and f'Level {j["level"]}', j["requires"] and f'requires {j["requires"]}',
+                                        j["faction"] not in ("", "Both") and j["faction"]) if x)
+            head = (f'<span class="wm-q-lv">{html.escape(lv)}</span><br>' if lv else "") + \
+                   f'<span class="wm-q-desc">{html.escape(j["objective"])}</span><br>' + \
+                   (f'<span class="wm-q-lv">{html.escape(j["note"])}</span><br>' if j["note"] and not j["note"].endswith(":") else "")
+        rows_ = [(k, v) for k, v in quests[key]]
+        if j and (j["items"] or j["money"] or j["xp"]):
+            rows_.append(("Rewards", " · ".join(x for x in (" / ".join(j["items"]), j["money"], j["xp"] and f'{int(j["xp"]):,} XP') if x)))
+        tip = "<br>".join(f'<b class="wm-tl-h">{k}:</b> {html.escape(v)}' for k, v in rows_)
+        return (f'<span class="wm-ab wm-quest" tabindex="0">{html.escape(q)}<span class="wm-tip">'
+                f'<span class="wm-tip-name wm-tl-h">{html.escape(key)}</span><br>{head}{tip}</span></span> — ', rest)
+
+
+    def boss_banner(b):
+        f = method_art(main_note.parent, b["name"])
+        src = data_uri(f.read_bytes(), "jpeg", 82, "112x112") if f else face(b["name"])
+        img = (f'<span class="wm-mob-facebox">{f'<img class="wm-mob-face" src="{src}">' if src else ""}'
+               f'<b class="wm-num">{stage_of.get(b["name"], b["num"] or "")}</b></span>')
+        lvl = f' <span class="wm-mob-lvl">{b["lvl"]}</span>' if b["lvl"] else ""
+        tag = f' <span class="wm-mob-lvl">{html.escape(b["tag"])}</span>' if b["tag"] else ""
+        body = [f'<span class="wm-mob-name">{html.escape(b["name"])}{lvl}{tag}</span>']
+        if b.get("sub"):
+            body.append(f'<span class="wm-mob-sub">{md_inline(b["sub"], icons, flags)}</span>')
+        body += [f'<span class="wm-run"><b>TLDR:</b> {html.escape(m)}</span>' for m in b["mech"][:1]]
+        for ab in b["abil"]:
+            ic = icons.get(ab["icon"], "")
+            name, _, eff = re.sub(ABIL, "", ab["raw"], count=1).partition("—")
+            body.append(f'<span class="wm-pt wm-abl"><span class="wm-ab{" wm-imp" if ab["imp"] else ""}" tabindex="0"><span class="wm-abi"><img src="{ic}">'
+                        f'{role_badges(ab["roles"], icons)}</span>{item_tip(ab["name"], ic, "abilities")}</span> '
+                        f'<b>{html.escape(re.sub(r" [(]\d+[)]$", "", ab["name"]))}</b>'
+                        f'{md_inline(re.sub(r"!\[\[ej-(tank|healer|dps)\.png\|inline\]\]", "", name), icons, flags)}'
+                        f'{" — " + md_inline(eff.strip(), icons, flags) if eff.strip() else ""}</span>')
+        body += [f'<span class="wm-do wm-do-{r}"><img class="wm-roleb" src="{flags.get(r, "")}">'
+                 f'{md_inline(t, icons, flags)}</span>' for r, t in b["roles"]]
+        return (f'<div class="wm-mob wm-boss" id="{anchor(b["name"])}" data-wm-id="{anchor(b["name"])}">{img}<div class="wm-mob-body">{"".join(body)}'
+                   f'</div><a class="wm-up-map" href="#wm-{slug}-map" data-wm-jump="wm-{slug}-map" title="back to the map">↑ map</a></div>')
+
+    def mob_banner(m):
+        f = method_art(main_note.parent, m["name"])
+        img = f'<img class="wm-mob-face" src="{data_uri(f.read_bytes(), "jpeg", 82, "112x112")}">' if f else ""
+        pts, acts = mob_points(m["raw"], icons, flags)
+        # plain spans, not <ul>: Obsidian restyles lists (markers, indents) inside notes
+        lis = "".join(f'<span class="wm-pt">{p}</span>' for p in pts) + "".join(
+            f'<span class="wm-do wm-do-{r}"><img class="wm-roleb" src="{flags.get(r, "")}">{t}</span>' if r
+            else f'<span class="wm-do">{t}</span>' for r, t in acts)
+        return (f'<div class="wm-mob{" wm-danger" if m["imp"] else ""}" id="{anchor(m["name"])}" '
+                   f'data-wm-id="{anchor(m["name"])}">{img}<div class="wm-mob-body">'
+                   f'<span class="wm-mob-name">{html.escape(m["name"])}</span>{lis}</div></div>')
+
+    kill_row = ('<div class="wm-order"><b>Kill order</b>' + "".join(
+        f'<span class="wm-ord"><i>{i}</i>{md_inline(t, icons, flags)}</span>' for i, t in enumerate(order, 1)) + "</div>") if order else ""
+    with_banner = [b for b in bosses if b.get("roles") or b.get("abil")]
+    if stages:  # the run as chapters: click a number on the map -> that chapter (its trash, bosses, quests), then "next"
+        by_name = {b["name"]: b for b in with_banner}
+        mob_by = {m["name"]: m for m in trash}
+        for st in stages:
+            if not st["kill"]:
+                print(f"WARNING: stage {st['num']}: no `- kill:` line")
+            for n in st["bosses"] + st["mobs"]:
+                if n not in by_name and n not in mob_by:
+                    print(f"WARNING: stage {st['num']}: no banner for {n!r}")
+        out.append('<div class="wm-toc">' + "".join(
+            f'<a class="wm-toc-i" href="#{sanchor(st)}" data-wm-jump="{sanchor(st)}"><b>{st["num"]}</b>{html.escape(st["title"])}</a>'
+            for st in stages) + "</div>")
+        out.append(kill_row)
+        shown = set()
+        for i, st in enumerate(stages):
+            nav = ""
+            if i:
+                nav += f'<a href="#{sanchor(stages[i - 1])}" data-wm-jump="{sanchor(stages[i - 1])}">‹ {stages[i - 1]["num"]}</a>'
+            nav += f'<a href="#wm-{slug}-map" data-wm-jump="wm-{slug}-map">↑ map</a>'
+            if i + 1 < len(stages):
+                nav += (f'<a class="wm-next" href="#{sanchor(stages[i + 1])}" data-wm-jump="{sanchor(stages[i + 1])}">'
+                        f'next: {stages[i + 1]["num"]} ›</a>')
+            out.append(f'<div class="wm-stage" id="{sanchor(st)}" data-wm-id="{sanchor(st)}"><div class="wm-stage-h">'
+                       f'<b class="wm-stage-n">{st["num"]}</b><span class="wm-stage-t">{html.escape(st["title"])}</span>'
+                       f'<span class="wm-stage-nav">{nav}</span></div>')
+            txt = lambda t: re.sub(r"\*\*([^*]+)\*\*", r"<b>\1</b>", md_inline(t, icons, flags))
+            out += [f'<div class="wm-stage-story">{txt(t)}</div>' for t in st["story"]]
+            out += [f'<div class="wm-stage-note">{txt(t)}</div>' for t in st["notes"]]
+            if st["kill"]:  # this chapter's own order, boss adds included (the general row covers any troll pack)
+                out.append('<div class="wm-order"><b>Kill order</b>' + "".join(
+                    f'<span class="wm-ord"><i>{i}</i>{txt(t)}</span>' for i, t in enumerate(st["kill"], 1)) + "</div>")
+            mobs = [mob_by[n] for n in st["mobs"] if n in mob_by]
+            fresh = sorted((m for m in mobs if m["name"] not in shown), key=lambda m: not m["imp"])
+            again = [m for m in mobs if m["name"] in shown]
+            if mobs:
+                out.append('<div class="wm-stage-l">Trash here</div>')
+            if fresh:
+                out.append('<div class="wm-mobs">' + "".join(mob_banner(m) for m in fresh) + "</div>")
+            if again:  # met in an earlier chapter: a chip that jumps back to its banner (red = dangerous)
+                out.append('<div class="wm-again">again: ' + "".join(
+                    f'<a class="wm-ref{" wm-ref-danger" if m["imp"] else ""}" href="#{anchor(m["name"])}" '
+                    f'data-wm-jump="{anchor(m["name"])}">{html.escape(m["name"])}</a>' for m in again) + "</div>")
+            shown |= {m["name"] for m in mobs}
+            bs = [by_name[n] for n in st["bosses"] if n in by_name]
+            if bs:
+                out.append(f'<div class="wm-stage-l">Boss{"es" if len(bs) > 1 else ""}</div><div class="wm-mobs wm-bosses">'
+                           + "".join(boss_banner(b) for b in bs) + "</div>")
+            if st["quests"]:
+                out.append('<div class="wm-stage-l">Quests done here</div>')
+                for q in st["quests"]:
+                    qh, rest = quest_tip(q) or ("", q)
+                    out.append(f'<div class="wm-stage-q">{qh}{txt(rest)}</div>')
+            out.append("</div>")
+        left_b = [b for b in with_banner if b["name"] not in stage_of]
+        left_m = [m for m in trash if m["name"] not in shown]
+        if left_b or left_m:  # nothing gets lost: banners no chapter names
+            out.append('<div class="wm-sect">Not in a chapter</div><div class="wm-mobs">'
+                       + "".join(boss_banner(b) for b in left_b) + "".join(mob_banner(m) for m in left_m) + "</div>")
+    else:
+        if with_banner:  # boss banners: same look as the trash ones
+            out.append('<div class="wm-sect">Bosses</div><div class="wm-mobs wm-bosses">'
+                       + "".join(boss_banner(b) for b in with_banner) + "</div>")
+        if trash:  # trash banners: portrait, name, danger points, what to do
+            out.append('<div class="wm-sect">Trash</div>' + kill_row + '<div class="wm-mobs">'
+                       + "".join(mob_banner(m) for m in trash) + "</div>")
 
     if a.preview:  # route + boss (red) / quest (yellow) dots on a PNG, to Read and check positions
         dots = [(*pins[b["name"]], "#e00") for b in bosses if b["name"] in pins]
@@ -527,12 +675,16 @@ def main():
                 aid, src = refs[best]
                 img = f'<img class="wm-ref-face" src="{src}">' if src else ""
                 return f'<a class="wm-ref" data-wm-jump="{aid}" href="#{aid}" title="{html.escape(best)}">{img}{html.escape(name)}</a>'
-            return f"<b>{html.escape(name)}</b>"
+            return f'<b class="wm-tl-h">{html.escape(name)}</b>' if name.endswith(":") else f"<b>{html.escape(name)}</b>"
 
         rows = []
-        for line in (l.strip()[2:] for l in tl.group(1).splitlines() if l.strip().startswith("- ")):
+        for raw in (l for l in tl.group(1).splitlines() if l.strip().startswith("- ")):
+            line, qhtml = raw.strip()[2:], ""
+            if raw[0] in " \t" and quest_tip(line):
+                qhtml, line = quest_tip(line)
             parts = re.split(r"\*\*([^*]+)\*\*", line)
-            rows.append('<div class="wm-tl">' + "".join(ref(x) if i % 2 else md_inline(x, icons, flags)
+            sub = " wm-tl-sub" if raw[0] in " \t" else ""  # indented bullet = sub-line (one quest per line)
+            rows.append(f'<div class="wm-tl{sub}">' + qhtml + "".join(ref(x) if i % 2 else md_inline(x, icons, flags)
                                                       for i, x in enumerate(parts)) + "</div>")
         # Big drops: boss upgrades >= BIG % (or empty slot) and every weapon upgrade from loot_note.py, + the classes that would roll Need
         # on them -> decides who to invite (a wand you want = no warlock). Trash drops are random, left out.

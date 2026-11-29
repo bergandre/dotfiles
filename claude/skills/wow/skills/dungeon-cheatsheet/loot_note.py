@@ -180,12 +180,18 @@ def upgrade(c, gear, item_id):
         if any(w and stats(w, g["bonus"].get(i)).get("random") for i, w in worn):
             return "?"
     else:
-        if all(w is None for _, w in worn):
-            return "new"
+        nw0 = score(c, new, slot)
+        main = g["gear"].get(16)
+        if 16 in sid or 17 in sid:  # hand slots while a two-hander is worn: nothing there is "empty"
+            if main and cs.describe(cs.tooltip(main))[0] == "Two-Hand":
+                if 16 not in sid:
+                    return None  # off-hand piece: can't be held next to the two-hander
+                cur = score(c, stats(main, g["bonus"].get(16)), "Two-Hand")
+                return round(100 * (nw0 - cur) / cur) if cur > 0 else None
         olds = []
         for i, w in worn:
             if w is None:
-                return "new"
+                return "new" if nw0 > 0 else None  # an empty slot only counts when the item has stats we value
             ws = stats(w, g["bonus"].get(i))
             if ws.get("random"):
                 return "?"
@@ -244,6 +250,25 @@ def rivals(item_id, own=("Warrior", "Priest")):
     return [c for c in CLASSES if c in by_type and c in want and c not in own]
 
 
+def note_options(char):
+    """{item: "<Spec> option"} from the char's gear notes (characters/<Char>/<Spec>/*.md tables with a Got column):
+    rows without a tick, from the band marked "now" on. The user's own picks - they beat the computed %."""
+    opts = {}
+    for f in sorted((VAULT / "characters" / char).glob("*/*.md")):
+        text = f.read_text()
+        if "| Got |" not in text:
+            continue
+        live = "— now" not in text  # no band marked: every row counts
+        for l in text.splitlines():
+            if l.startswith("## "):
+                live = live or "now" in l
+            elif live and l.startswith("| ") and not l.rstrip().rstrip("|").strip().endswith("✓"):
+                names = re.findall(r"(?<!!)\[\[([^\]|\\]+)", l)  # the option + parts named in its Source (Sul'thraze halves)
+                for i, n in enumerate(names):
+                    opts.setdefault(n, f"{f.parent.name} option" if i == 0 else f"{f.parent.name}: part of {names[0]}")
+    return opts
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("dungeon")
@@ -286,6 +311,7 @@ def main():
         nums = [100 if u == "new" else u for _, u in b if u != "?"]
         return -(max(nums) if nums else (0 if b else -999))
 
+    options = {c: note_options(n) for c, n in CHARS.items()}
     found = {}  # boss key -> computed upgrades, for the map's boss cards (map/<Dungeon> upgrades.json)
 
     def banner(name, icon, head="", dim=False, boss=None):
@@ -310,6 +336,14 @@ def main():
                                                            why="empty slot" if u == "new" else f"{u:+d}%",
                                                            pct=999 if u == "new" else u, rivals=rivals(iid),
                                                            weapon=cs.describe(cs.tooltip(iid))[0] in WEAPON_SLOTS))
+            for c in CHARS:  # listed in the char's gear notes (e.g. Prot/Weapons): always shown, whatever the %
+                if name in options[c] and iid:
+                    old = next((u for u in found.get(boss, []) if u["item"] == name and u["who"] == c), None)
+                    if old:
+                        old["why"] += f" · {options[c][name]}"
+                    else:
+                        found.setdefault(boss, []).append(dict(who=c, item=name, icon=icon, why=options[c][name], pct=50,
+                                                               rivals=rivals(iid), weapon=True, note=True))
         return rank(b), f'<div class="{cls}">{top}{tip}</div>'
 
     out = []  # no title / intro: the note is embedded under `## Loot` of the main note

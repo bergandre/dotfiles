@@ -14,8 +14,11 @@ Prints everything as raw material; the note itself is written by hand (see SKILL
 import argparse
 import html
 import importlib.util
+import json
 import re
 import subprocess
+import time
+import urllib.error
 import urllib.request
 from pathlib import Path
 
@@ -33,8 +36,8 @@ gen = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(gen)
 
 
-def get(url, binary=False):
-    with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=25) as r:
+def get(url, binary=False, ua=UA):
+    with urllib.request.urlopen(urllib.request.Request(url, headers=ua), timeout=25) as r:
         d = r.read()
     return d if binary else d.decode("utf-8", "replace")
 
@@ -60,6 +63,43 @@ def method_mobs(slug):
         text = [plain(li) for li in re.findall(r"<(?:li|p)>(.*?)</(?:li|p)>", tile, re.S)]
         img = re.search(r'src="(/images/guides/dungeons/[^"]+\.jpg)"', tile)
         mobs.append((name, flags, spells, [t for t in text if t], important(tile), img and img.group(1)))
+    return mobs
+
+
+# spells Wowhead lists on a mob that are no abilities (stances, scripts, the generic melee daze)
+NOT_ABILITIES = re.compile(r"Stance$|^Dazed$|Despawn|^Announce |^Create |^Improved Blocking$")
+
+
+def wowhead_classic_mobs(full):
+    """Fallback when method.gg has no Forever guide (Zul'Farrak, 2026-11-29): same tuples as method_mobs() from
+    Classic Wowhead, which answers plain curl (the /forever/ site 403s). FDJ boss npcID -> its zone -> every elite /
+    rare mob of the zone -> the NPC page's Abilities tab. Classic data: a Forever rework would not show. No guide
+    text, no renders."""
+    def wh(path):                              # Wowhead 403s a full browser UA from curl, the short one passes
+        return get(f"https://www.wowhead.com/classic/{path}", ua={"User-Agent": "Mozilla/5.0"})
+    db = (FDJ / "Data/Dungeons.lua").read_text()
+    blk = db.split(f'FDJ.DB["{full}"]', 1)
+    if len(blk) < 2:
+        return []
+    first = re.search(r"npcID = (\d+)", blk[1].split("\nFDJ.DB[", 1)[0])
+    if not first:
+        return []
+    zone = re.search(r'"location":\[(\d+)', wh(f"npc={first.group(1)}"))
+    if not zone:
+        return []
+    page = wh(f"zone={zone.group(1)}")
+    m = re.search(r"template: 'npc', id: 'npcs'.*?data: (\[.*?\])\}\);", page, re.S)
+    npcs = json.loads(m.group(1)) if m else []
+    mobs = []
+    for n in sorted(npcs, key=lambda n: (n.get("boss", 0) == 0, n["name"])):
+        if not n.get("classification") or n["id"] > 200000:   # normal mobs (adds, critters, totems); Season of Discovery NPCs
+            continue
+        time.sleep(0.4)
+        p = wh(f"npc={n['id']}")
+        a = re.search(r"id: 'abilities'.*?data: (\[.*?\])\}\);", p, re.S)
+        spells = [(i, nm) for i, nm in re.findall(r'"id":(\d+),.*?"name":"([^"]+)"', a.group(1) if a else "")
+                  if not NOT_ABILITIES.search(nm)]
+        mobs.append((n["name"], [], spells, [f"level {n.get('minlevel')}-{n.get('maxlevel')}"], [], None))
     return mobs
 
 
@@ -145,6 +185,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("dungeon")
     ap.add_argument("--slug")
+    ap.add_argument("--method-slug", help="method.gg slug when it differs from --slug")
     ap.add_argument("--force", action="store_true")
     a = ap.parse_args()
     # "Scarlet Monastery/Graveyard" = a wing: folder dungeons/Scarlet Monastery/Graveyard/, files "Graveyard ...";
@@ -163,8 +204,13 @@ def main():
             except Exception as e:
                 print(f"flag icon {f}: {e}")
 
-    mobs = method_mobs(slug)
-    print("# Abilities (method.gg) -> abilities/")
+    try:
+        mobs = method_mobs(a.method_slug or slug)
+        print("# Abilities (method.gg) -> abilities/")
+    except urllib.error.HTTPError as e:
+        print(f"  method.gg {a.method_slug or slug}: {e} -> Classic Wowhead NPC abilities")
+        mobs = wowhead_classic_mobs(full)
+        print("# Abilities (Classic Wowhead, no Forever guide) -> abilities/")
     mdir = VAULT / "dungeons" / a.dungeon / "art" / "method"   # mob renders: trash banners + boss pin fallback
     mdir.mkdir(parents=True, exist_ok=True)
     for name, flags, spells, text, imp, img in mobs:

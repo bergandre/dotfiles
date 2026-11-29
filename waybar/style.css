@@ -24,7 +24,7 @@ window#waybar > box {
 #left1, #left2, #left3, #left4, #left6, #right1, #right2, #right3, #right4, #right5, #right6 {
   background-color: alpha(@foreground, 0.1);
   margin: 4px 2px;
-  padding: 0px 8px; 
+  padding: 0px 4px; 
 }
 
 #left1 {
@@ -35,7 +35,7 @@ margin-left: 4px;
 
 #left2, #left3, #left4, #left6, #right2, #right3, #right4, #right5, #right6 {
  border-radius: 4px;
-  padding: 0px 10px; 
+  padding: 0px 4px; 
 }
 
 #right1 {
@@ -151,7 +151,7 @@ button:hover {
 #pulseaudio {
   min-width: 10px;
   margin: 0px;
-  padding: 0px 6px;
+  padding: 0px 4px;
   background-color: transparent;
 }
 
@@ -183,7 +183,7 @@ tooltip {
 #custom-music, #custom-news {
   background-color: alpha(@foreground, 0.1);
   margin: 4px 2px;
-  padding: 0px 10px;
+  padding: 0px 8px;
   border-radius: 4px;
 }
 

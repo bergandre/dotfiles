@@ -805,20 +805,11 @@ hl.bind(mainMod .. " + " .. "mouse:273", hl.dsp.window.resize(), { mouse = true 
 --|_|_|_|___|___|_|__,|
 -- spotify / soundcloud, whichever is playing or played last (music-ctl.sh)
 
-hl.bind(
-	hyper .. " + " .. "RIGHT",
-	hl.dsp.exec_cmd("~/.config/waybar/scripts/media-toast.sh music next")
-)
+hl.bind(hyper .. " + " .. "RIGHT", hl.dsp.exec_cmd("~/.config/waybar/scripts/media-toast.sh music next"))
 
-hl.bind(
-	hyper .. " + " .. "LEFT",
-	hl.dsp.exec_cmd("~/.config/waybar/scripts/media-toast.sh music previous")
-)
+hl.bind(hyper .. " + " .. "LEFT", hl.dsp.exec_cmd("~/.config/waybar/scripts/media-toast.sh music previous"))
 
-hl.bind(
-	hyper .. " + " .. "SPACE",
-	hl.dsp.exec_cmd("~/.config/waybar/scripts/media-toast.sh music play-pause")
-)
+hl.bind(hyper .. " + " .. "SPACE", hl.dsp.exec_cmd("~/.config/waybar/scripts/media-toast.sh music play-pause"))
 
 hl.bind(hyper .. " + " .. "UP", hl.dsp.exec_cmd("~/.config/waybar/scripts/media-toast.sh music volume 0.1+"))
 hl.bind(hyper .. " + " .. "DOWN", hl.dsp.exec_cmd("~/.config/waybar/scripts/media-toast.sh music volume 0.1-"))
@@ -838,11 +829,7 @@ hl.bind(hyper .. " + " .. "O", hl.dsp.exec_cmd("pkill -SIGUSR1 waybar"))
 
 -- keyboard volume keys -> default sink (whatever output is active), capped at 100%
 
-hl.bind(
-	"XF86AudioRaiseVolume",
-	hl.dsp.exec_cmd("~/.config/waybar/scripts/volume-toast.sh 1%+"),
-	{ repeating = true }
-)
+hl.bind("XF86AudioRaiseVolume", hl.dsp.exec_cmd("~/.config/waybar/scripts/volume-toast.sh 1%+"), { repeating = true })
 hl.bind("XF86AudioLowerVolume", hl.dsp.exec_cmd("~/.config/waybar/scripts/volume-toast.sh 1%-"), { repeating = true })
 
 -- WoW: hyper + keys -> WoW on the top monitor (naga side grid + rshift/rctrl via keyd/naga.conf)

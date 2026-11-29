@@ -1,0 +1,12 @@
+{
+  "$schema": "https://anthropic.com/claude-code/plugin.schema.json",
+  "name": "myfitnesspal",
+  "version": "0.1.0",
+  "description": "MyFitnessPal helpers via the community mfp-mcp server: log what the user ate, matched to real labels and the cooking board's recipes",
+  "author": {
+    "name": "bergandre"
+  },
+  "skills": [
+    "./skills/"
+  ]
+}

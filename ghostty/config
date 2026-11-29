@@ -1,5 +1,5 @@
 # Ghostty config
-background-opacity = 0.9
+background-opacity = 0.7
 background-blur = true
 # theme = Dracula
 # colors generated from the wallpaper by matugen (see random-wallpaper.sh)

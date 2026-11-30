@@ -33,10 +33,10 @@ option so a one-word answer is enough.
    Recent history weighs most when unsure which item it is: the user eats the
    same things often. `fitness_bulk_export` (last 30 days) is too big to read
    whole - its output lands in a file; `grep '"name"'` it for the brand or product.
-   "My usual X" / "the X combo" -> find the group of entries that repeats in one
-   meal across days (e.g. the tuna pasta: Divella fusilli 80 g, Kaija tuna 110 g,
-   Luglio oil 7 ml, Heinz ketchup 5 g, Mutti sauce 100 g) and replay it with the
-   same entries and amounts - match each by name and kcal from the history.
+   "My usual X" / "the X combo" -> the user's saved MFP meals, see
+   "Saved meals" below. Only when no saved meal fits: find the group of entries
+   that repeats in one meal across days in the history and replay it with the
+   same entries and amounts - and say in the report that it was a guess.
 2. Otherwise `fitness_draft_food(query, meal, date)`. Search in the label's
    language (Latvian brand names find more than Russian ones), with the brand
    and variant in the query.
@@ -51,6 +51,37 @@ option so a one-word answer is enough.
    for a packaged unit use the container serving if its weight is right.
    Log with `fitness_log_food(draft_id, option, serving, quantity, meal)`.
    Logging pins the choice by default - keep it, so repeats are one call.
+
+### Saved meals
+
+`~/Documents/obsidian/syncreborn/boards/ck/myfitnesspal/` is an export of what
+the user created on MFP: `Meals.md` (saved meals - one heading per meal, each
+line a diary entry with its exact name, amount, kcal and macros) and `Foods.md`
+(their own foods, per serving). The user's own definition beats a guess from
+history, so read `Meals.md` before anything else for a "usual" meal.
+
+- Match the user's words to a heading (grep a key word in Russian and English:
+  "noodles" -> `aespa noodles с яйцом и курицей`, "filoncino sandwich" ->
+  `filoncino бутер БИГ`). Several headings fit and their totals differ by more
+  than ~30 kcal -> ask which, most recently used first. Don't add or drop
+  entries on your own.
+- Replay every entry of the meal with its amount. Pins make most of them one
+  `fitness_log_food(query=...)` call; otherwise draft with the entry's brand +
+  name and pick the option whose name and kcal for that amount match the line.
+  Some brands are misspelt on MFP (`Nonghsim`) - search with the spelling in the
+  file.
+- A scaled portion ("60% size", "half") -> multiply every amount, log through
+  the `1 g` / `1 gram` serving.
+- `Quick Add` lines are bare numbers with no food behind them; this server
+  cannot quick-add. Say so and ask what to log instead.
+- The export is a snapshot (its date is in the first line). If the user names
+  a meal that is not in it, or says they saved a new one, refresh it: Claude in
+  Chrome on `https://www.myfitnesspal.com/meal/mine`, then same-origin
+  `fetch('/api/services/users/meals/mine?limit=100')` (without `limit` only 10
+  come back) and `fetch('/api/services/users/foods/mine?search=')`. Tool output
+  is cut at ~1000 characters, so render the result into a `<pre>` inside
+  `<main>` and read it with `get_page_text`. Rewrite both files in the same
+  format, update the date, close the tab.
 
 ## 3. From a photo or a receipt
 

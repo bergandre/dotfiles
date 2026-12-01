@@ -15,7 +15,7 @@ if [ "${1:-}" = toggle ]; then
 fi
 
 if systemctl --user is-active -q hypridle; then
-  echo '{"text": "󰾪", "tooltip": "Idle: screen off after 5 min", "class": "inactive"}'
+  echo '{"text": "󰾫", "tooltip": "Idle: screen off after 5 min", "class": "inactive"}'
 else
   echo '{"text": "󰛊", "tooltip": "Idle override: screen stays on", "class": "active"}'
 fi

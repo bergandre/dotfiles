@@ -37,3 +37,7 @@ group-by=category
 # media-toast.sh: play / next / volume toasts from the media keys
 [app-name=media]
 default-timeout=2000
+
+# do not disturb (waybar dnd-toggle.sh): apps hidden while the mode is on; keep at the end so it wins
+[mode=do-not-disturb app-name=Beeper]
+invisible=1

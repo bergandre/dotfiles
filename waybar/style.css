@@ -132,6 +132,7 @@ button:hover {
 #clock,
 #language,
 #custom-idle-indicator,
+#custom-dnd,
 #custom-notification-silencing-indicator,
 #custom-voxtype,
 #custom-voxtype.recording,
@@ -201,6 +202,7 @@ padding-right: 8px;
 }
 
 #custom-idle-indicator,
+#custom-dnd,
 #custom-notification-silencing-indicator {
   min-width: 12px;
   margin-left: 0;
@@ -209,8 +211,18 @@ padding-right: 8px;
   padding-bottom: 0px;
 }
 
-#custom-idle-indicator.active,
 #custom-notification-silencing-indicator.active {
+  color: #a55555;
+}
+
+/* overrides: green and plain while on, red and crossed while off */
+#custom-idle-indicator.active,
+#custom-dnd.active {
+  color: #55a565;
+}
+
+#custom-idle-indicator.inactive,
+#custom-dnd.inactive {
   color: #a55555;
 }
 

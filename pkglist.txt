@@ -175,6 +175,7 @@ obsidian
 opencv4
 openexr
 openrazer-daemon
+openrgb
 openssl-1.0
 openucx
 openxr

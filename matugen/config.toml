@@ -32,6 +32,12 @@ post_hook = "makoctl reload"
 input_path = "~/.config/matugen/templates/thunderbird.css"
 output_path = "~/repositories/dotfiles/thunderbird/chrome/userChrome.css"
 
+# RAM, fans, GPU, keyboard, mouse, soundbar; in background, openrgb takes a few seconds
+[templates.openrgb]
+input_path = "~/.config/matugen/templates/openrgb-color"
+output_path = "~/.cache/matugen/openrgb-color"
+post_hook = "~/.local/bin/rgb-sync.sh >/dev/null 2>&1 &"
+
 # pure ANSI colors blended towards the wallpaper's hue
 [config.custom_colors.red]
 color = "#FF0000"

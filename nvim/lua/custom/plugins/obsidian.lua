@@ -22,7 +22,7 @@ return {
 					templates = { folder = "Templates" },
 					attachments = { img_folder = "RANDOM/attachments" },
 				}),
-				vault("salaryman", { templates = { folder = "templates" } }),
+				vault("glava7"),
 				vault("setup"),
 				vault("gaming"),
 				vault("syncreborn"),

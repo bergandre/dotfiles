@@ -103,10 +103,11 @@ inotify-tools
 instaloader
 intellij-idea-oss
 jdk-openjdk
-jdk21-openjdk
+jdk25-openjdk
 kdenlive
 keyd
 kio-extras
+kotlin
 kubectl
 lact
 lazygit

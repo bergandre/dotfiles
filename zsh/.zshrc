@@ -37,6 +37,8 @@ zinit wait lucid for \
     ajeetdsouza/zoxide \
   from'gh-r' as'program' bpick'tree-sitter-cli-*' \
     tree-sitter/tree-sitter \
+  from'gh-r' as'program' pick'*/aoc' \
+    scarvalhojr/aoc-cli \
   as'null' id-as'angular-cli' node'ng <- !@angular/cli -> ng' atload'source <(ng completion script)' \
     zdharma-continuum/null \
   atload'!_zsh_autosuggest_start' \

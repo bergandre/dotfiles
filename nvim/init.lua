@@ -56,6 +56,7 @@ vim.o.colorcolumn = "120" -- show vertical line at column 120
 -- Per-filetype settings: see lua/custom/filetypes/
 require("custom.filetypes.java")
 require("custom.filetypes.markdown")
+require("custom.aoc") -- Advent of Code keymaps (<leader>a…)
 
 -- Sets how neovim will display certain whitespace characters in the editor.
 --  See `:help 'list'`
@@ -788,6 +789,7 @@ require("lazy").setup({
 			--        For example, to see the options for `lua_ls`, you could go to: https://luals.github.io/wiki/settings/
 			local servers = {
 				jdtls = {},
+				kotlin_lsp = {},
 				-- clangd = {},
 				-- gopls = {},
 				-- pyright = {},
@@ -834,6 +836,7 @@ require("lazy").setup({
 			vim.list_extend(ensure_installed, {
 				"stylua", -- Used to format Lua code
 				"markdownlint", -- Used by nvim-lint for markdown
+				"ktlint", -- Used to format Kotlin code
 			})
 			require("mason-tool-installer").setup({ ensure_installed = ensure_installed })
 
@@ -886,6 +889,7 @@ require("lazy").setup({
 			end,
 			formatters_by_ft = {
 				lua = { "stylua" },
+				kotlin = { "ktlint" },
 				-- Conform can also run multiple formatters sequentially
 				-- python = { "isort", "black" },
 				--
@@ -1103,6 +1107,7 @@ require("lazy").setup({
 				"vim",
 				"vimdoc",
 				"java",
+				"kotlin",
 			})
 
 			-- Highlighting/indent are no longer enabled by the plugin, so start them per buffer.

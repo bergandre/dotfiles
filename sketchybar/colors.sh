@@ -32,5 +32,15 @@ export WIND_MILD=$YELLOW
 export WIND_STRONG=$ORANGE
 export WIND_EXTREME=$RED
 
+# weather: temperature by range, red/orange/yellow above 5°, below that from pale ice to magenta
+export TEMP_HOT=$RED
+export TEMP_WARM=$ORANGE
+export TEMP_MILD=$YELLOW
+export TEMP_CHILLY=0xffc6e9ec
+export TEMP_FROST=0xff81dada
+export TEMP_COLD=0xff88a7f2
+export TEMP_BITTER=0xffbb9af4
+export TEMP_EXTREME=0xffed97e6
+
 # colors from the wallpaper (matugen, see mac_stuff/random-wallpaper.sh) replace the ones above
 [ -f "$HOME/.config/sketchybar/matugen-colors.sh" ] && source "$HOME/.config/sketchybar/matugen-colors.sh"

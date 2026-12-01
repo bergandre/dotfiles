@@ -37,8 +37,13 @@ for DIR in $DIRS; do
   link "$DIR" "$HOME/.config/$DIR"
 done
 
+## claude
+for ITEM in agents commands settings.json skills statusline.sh themes; do
+  link "claude/$ITEM" "$HOME/.claude/$ITEM"
+done
+
 ## macos: everything below this block is linux only
-# git and claude are not linked on the mac, those are the work ones there
+# git is not linked on the mac, that is the work one there
 if [ "$OS" = Darwin ]; then
   link mac_stuff/.skhdrc "$HOME/.skhdrc"
   link mac_stuff/.yabairc "$HOME/.yabairc"
@@ -58,11 +63,6 @@ link git/ignore "$HOME/.config/git/ignore"
 link pipewire/client.conf.d/app-routing.conf "$HOME/.config/pipewire/client.conf.d/app-routing.conf"
 link pipewire/pipewire.conf.d/music-sink.conf "$HOME/.config/pipewire/pipewire.conf.d/music-sink.conf"
 link pipewire/pipewire-pulse.conf.d/app-routing.conf "$HOME/.config/pipewire/pipewire-pulse.conf.d/app-routing.conf"
-
-## claude
-for ITEM in agents commands settings.json skills statusline.sh themes; do
-  link "claude/$ITEM" "$HOME/.claude/$ITEM"
-done
 
 ## user scripts
 link user_scripts/backlog-watcher.py "$HOME/.local/bin/backlog-watcher.py"

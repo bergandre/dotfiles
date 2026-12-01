@@ -1,5 +1,5 @@
 #!/bin/bash
-# magic scratchpad: the mac stand-in for hyprland's special:magic (SUPER+S there, hyper+m here)
+# magic scratchpad: the mac stand-in for hyprland's special:magic (SUPER+S there, hyper+s here)
 # one key shows / hides all of them on the current space; on the work mac that is just teams
 # magic.sh | magic.sh recover (windows stuck out of sight after a yabai restart)
 

@@ -46,11 +46,11 @@ shift + cmd - right : yabai -m window --swap east || yabai -m window --display e
 shift + cmd - up    : yabai -m window --swap north || yabai -m window --display north; sketchybar --trigger window_focus
 shift + cmd - down  : yabai -m window --swap south || yabai -m window --display south; sketchybar --trigger window_focus
 
-# Focus monitor (hyper + W/A/S/D)
-hyper - w : yabai -m display --focus north; sketchybar --trigger window_focus
-hyper - a : yabai -m display --focus west; sketchybar --trigger window_focus
-hyper - s : yabai -m display --focus south; sketchybar --trigger window_focus
-hyper - d : yabai -m display --focus east; sketchybar --trigger window_focus
+# Focus monitor (hyper + W/A/S/D): off, cmd + arrows cross monitors and hyper + s is the scratchpad
+#hyper - w : yabai -m display --focus north; sketchybar --trigger window_focus
+#hyper - a : yabai -m display --focus west; sketchybar --trigger window_focus
+#hyper - s : yabai -m display --focus south; sketchybar --trigger window_focus
+#hyper - d : yabai -m display --focus east; sketchybar --trigger window_focus
 
 # Tab switching (like Hyprland's SUPER+ALT+left/right -> ctrl+pgup/pgdn)
 cmd + alt - left : skhd -k "ctrl - pageup"
@@ -156,5 +156,5 @@ hyper - end : $HOME/repositories/dotfiles/mac_stuff/audio-out.sh speakers
 hyper - o : sketchybar --bar hidden=toggle
 
 # # --- Magic scratchpad (Hyprland's SUPER+S; cmd+s stays save here) ---
-hyper - m : $HOME/repositories/dotfiles/mac_stuff/magic.sh
+hyper - s : $HOME/repositories/dotfiles/mac_stuff/magic.sh
 hyper - r : $HOME/repositories/dotfiles/mac_stuff/magic.sh recover

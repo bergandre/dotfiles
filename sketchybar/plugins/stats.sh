@@ -1,5 +1,5 @@
 #!/bin/bash
-# system stats for the memory, cpu and disk items ($NAME says which one is asking)
+# system stats for the memory, swap, cpu and disk items ($NAME says which one is asking)
 
 source "$HOME/.config/sketchybar/colors.sh"
 color=$LABEL_COLOR
@@ -12,7 +12,10 @@ case $NAME in
       /Pages active/ { used += $3 }
       /Pages wired down/ { used += $4 }
       /Pages occupied by compressor/ { used += $5 }
-      END { printf "%d%%", used * size / total * 100 }') ;;
+      END { printf "%.1f/%dG", used * size / 2^30, total / 2^30 }') ;;
+  swap)
+    # vm.swapusage: total = 2048.00M  used = 1136.25M  free = 911.75M
+    label=$(sysctl -n vm.swapusage | awk '{ printf "%.1fG", $6 / 1024 }') ;;
   cpu)
     # ps reports per-core percentages: summed and divided by the core count
     label=$(ps -A -o %cpu | awk -v n="$(sysctl -n hw.ncpu)" '{ s += $1 } END { printf "%d%%", s / n }') ;;

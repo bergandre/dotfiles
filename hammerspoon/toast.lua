@@ -14,7 +14,7 @@ local function load_colors()
   end
 end
 
-local font = "Hack Nerd Font"
+local font = "JetBrainsMono Nerd Font"
 local width, pad_x, pad_y, icon, gap = 360, 14, 12, 48, 6
 -- sketchybar: y_offset 10 + height 39, then the same 6px gap mako keeps
 local top, right = 55, 12

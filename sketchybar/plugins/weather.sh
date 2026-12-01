@@ -2,7 +2,7 @@
 # Riga weather from open-meteo (no api key): the mac port of waybar/scripts/weather.sh
 # the api response is cached and fetched at most every 10 min
 # shows a toast when precipitation starts or stops; "details" (click) shows the full report as a toast
-# colors: rain blue, wind grey/white/yellow/orange/red by strength (colors.sh)
+# colors: rain blue, wind grey/white/yellow/orange/red by strength, temps red/orange/yellow when warm, ice..blue..violet..magenta by cold (colors.sh)
 
 export PATH="/opt/homebrew/bin:$PATH"
 # work proxy etc: scripts started by sketchybar / skhd do not get the zsh environment
@@ -43,6 +43,20 @@ wind_of() {
   fi
 }
 
+# temperature ranges (°C, rounded):
+# hot 22+, warm 15..21, mild 5..14, chilly 0..4, frost -5..-1, cold -10..-6, bitter -15..-11, extreme -16 and below
+temp_of() {
+  if   (( $1 >= 22 ));  then tempc=$TEMP_HOT
+  elif (( $1 >= 15 ));  then tempc=$TEMP_WARM
+  elif (( $1 >= 5 ));   then tempc=$TEMP_MILD
+  elif (( $1 >= 0 ));   then tempc=$TEMP_CHILLY
+  elif (( $1 >= -5 ));  then tempc=$TEMP_FROST
+  elif (( $1 >= -10 )); then tempc=$TEMP_COLD
+  elif (( $1 >= -15 )); then tempc=$TEMP_BITTER
+  else                       tempc=$TEMP_EXTREME
+  fi
+}
+
 cap() { echo "$(echo "${1:0:1}" | tr '[:lower:]' '[:upper:]')${1:1}"; }
 
 toast() {
@@ -73,9 +87,9 @@ if [ ! -f "$cache" ] || (( $(date +%s) - $(stat -f %m "$cache") > 600 )); then
 fi
 [ -f "$cache" ] || exit 0
 
-IFS=$'\t' read -r code day feels temp wind gusts hum < <(
+IFS=$'\t' read -r code day feels temp tempr wind gusts hum < <(
   jq -r '.current | [.weather_code, .is_day, (.apparent_temperature | round),
-    .temperature_2m, (.wind_speed_10m | round), (.wind_gusts_10m | round), .relative_humidity_2m] | @tsv' "$cache"
+    .temperature_2m, (.temperature_2m | round), (.wind_speed_10m | round), (.wind_gusts_10m | round), .relative_humidity_2m] | @tsv' "$cache"
 )
 [ -z "$code" ] && exit 0
 
@@ -89,8 +103,17 @@ fi
 
 [ -n "$fetched" ] && notify_change
 
-# condition is blue while it rains/snows, wind takes its strength color
-condc=$LABEL_COLOR
+# condition icon (the word is in the details toast) is blue while it rains/snows, wind takes its strength color
+condc=$ICON_COLOR
 (( code >= 51 )) && condc=$RAIN
-sketchybar --set "$NAME" icon="$icon" icon.color=$condc label="$word ${feels}°" label.color=$condc \
+
+# actual temp, then feels-like: both in the color of the actual temp's range, feels-like a bit dimmed (65% alpha)
+# feels-like is dropped when it rounds to the same number
+temp_of "$tempr"
+dimc=0xa6${tempc#0xff}
+showfeels=on; (( feels == tempr )) && showfeels=off
+
+sketchybar --set "$NAME" icon="$icon" icon.color=$condc \
+           --set "$NAME.temp" label="${tempr}°" label.color=$tempc icon.color=$tempc \
+           --set "$NAME.feels" drawing=$showfeels label="${feels}°" label.color=$dimc icon.color=$dimc \
            --set "$NAME.wind" label="$wind m/s" label.color=$windc icon.color=$windc

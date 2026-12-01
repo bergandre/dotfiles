@@ -35,6 +35,7 @@ sketchybar --add event window_focus            \
            --set yabai "${yabai[@]}"           \
            --subscribe yabai window_focus      \
                              windows_on_spaces \
+                             space_change      \
                              mouse.clicked     \
                                                \
            --add item front_app left           \
@@ -47,3 +48,6 @@ sketchybar --add event window_focus            \
                                                \
            --add bracket left2 yabai front_app window_title \
            --set left2 "${pill[@]}"
+
+# laptop screen on its own (sketchybarrc): no room for the title
+[ "$BAR_MODE" = minimal ] && sketchybar --remove window_title

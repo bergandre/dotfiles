@@ -24,4 +24,14 @@ export WIND_NORMAL=$WHITE
 export WIND_MILD=$YELLOW
 export WIND_STRONG=$ORANGE
 c='{{colors.error.default.hex}}'; export WIND_EXTREME=0xff${c#\#}
+
+# temperature ranges (weather.sh temp_of): red/orange/yellow above 5°, below that fixed hues from pale ice to magenta (same as the waybar template)
+export TEMP_HOT=$WIND_EXTREME
+export TEMP_WARM=$ORANGE
+export TEMP_MILD=$YELLOW
+c='{{colors.blue_source.default.hex | set_hue: 185.0 | set_saturation: 50.0 | set_lightness: 85.0}}'; export TEMP_CHILLY=0xff${c#\#}
+c='{{colors.blue_source.default.hex | set_hue: 180.0 | set_saturation: 55.0 | set_lightness: 68.0}}'; export TEMP_FROST=0xff${c#\#}
+c='{{colors.blue_source.default.hex | set_hue: 222.0 | set_saturation: 80.0 | set_lightness: 74.0}}'; export TEMP_COLD=0xff${c#\#}
+c='{{colors.blue_source.default.hex | set_hue: 262.0 | set_saturation: 80.0 | set_lightness: 78.0}}'; export TEMP_BITTER=0xff${c#\#}
+c='{{colors.blue_source.default.hex | set_hue: 305.0 | set_saturation: 70.0 | set_lightness: 76.0}}'; export TEMP_EXTREME=0xff${c#\#}
 unset c

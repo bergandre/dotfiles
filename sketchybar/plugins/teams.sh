@@ -1,0 +1,35 @@
+#!/bin/bash
+# teams presence, read from the newest teams log (there is no local api for it), and how long the mac has been idle
+# green available, red busy / dnd / in a call, yellow away, red offline or teams not running
+
+source "$HOME/.config/sketchybar/colors.sh"
+logs="$HOME/Library/Group Containers/UBF8T346G9.com.microsoft.teams/Library/Application Support/Logs"
+
+status=
+if pgrep -xq MSTeams; then
+  log=$(/bin/ls -t "$logs"/MSTeams_*.log 2>/dev/null | head -1)
+  # PresenceUnknown shows up while teams is (re)connecting: the last real state is kept
+  [ -n "$log" ] && status=$(tail -c 3000000 "$log" | grep -aoE 'availability: [A-Za-z]+' | grep -v PresenceUnknown | tail -1 | awk '{ print $2 }')
+fi
+
+case $status in
+  Available)                 label=available; color=$GREEN ;;
+  Busy)                      label=busy;      color=$RED ;;
+  DoNotDisturb)              label=dnd;       color=$RED ;;
+  OnThePhone|InACall)        label=call;      color=$RED ;;
+  InAMeeting|InAConferenceCall) label=meeting; color=$RED ;;
+  Presenting)                label=presenting; color=$RED ;;
+  Away|AvailableIdle|BusyIdle) label=away;    color=$YELLOW ;;
+  BeRightBack)               label=brb;       color=$YELLOW ;;
+  *)                         label=offline;   color=$RED ;;
+esac
+
+# afk: time since the last input
+idle=$(ioreg -c IOHIDSystem | awk '/HIDIdleTime/ { print int($NF / 1e9); exit }')
+if (( idle >= 3600 )); then
+  afk="$(( idle / 3600 ))h$(( idle % 3600 / 60 ))m"
+else
+  afk="$(( idle / 60 ))m"
+fi
+sketchybar --set teams label="$label" label.color=$color icon.color=$color \
+           --set teams.afk label="$afk"

@@ -28,7 +28,7 @@ Content is mostly shell scripts and config files — no build, no tests.
 - `borders/`, `karabiner/` — window borders and the caps → hyper remap.
 - `matugen/` — wallpaper colours; `config.toml` is linux, `config-mac.toml` mac.
 - `link.sh` — symlinks everything into place; branches on `uname` (the mac
-  skips git and claude, those are the work ones there).
+  skips git, that is the work one there).
 - `browser-app-shortcuts/` — script launching chromium instances as app windows
   with separate profiles.
 - `claude/` — Claude Code global config mirrored into the repo.

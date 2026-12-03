@@ -1,0 +1,8 @@
+# wl-kbptr config, only what differs from the defaults
+# hints (SUPER + G): bigger letters on a dark box, the default see-through one is hard to read
+[mode_floating]
+label_font_size=18 70% 100
+label_color=#ffff
+label_select_color=#fd0f
+selectable_bg_color=#000c
+selectable_border_color=#fffa

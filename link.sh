@@ -31,7 +31,7 @@ link zsh/.aliases "$HOME/.aliases"
 
 ## ~/.config
 DIRS="ghostty lsd matugen nvim"
-[ "$OS" = Linux ] && DIRS="$DIRS hypr mako uwsm waybar"
+[ "$OS" = Linux ] && DIRS="$DIRS hypr mako uwsm waybar wl-kbptr"
 [ "$OS" = Darwin ] && DIRS="$DIRS borders karabiner sketchybar"
 for DIR in $DIRS; do
   link "$DIR" "$HOME/.config/$DIR"

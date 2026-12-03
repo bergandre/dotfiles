@@ -103,6 +103,14 @@
                         {
                             "from": { "key_code": "f4" },
                             "to": [{ "key_code": "f4" }]
+                        },
+                        {
+                            "from": { "key_code": "left_command" },
+                            "to": [{ "key_code": "left_option" }]
+                        },
+                        {
+                            "from": { "key_code": "left_option" },
+                            "to": [{ "key_code": "left_command" }]
                         }
                     ],
                     "treat_as_built_in_keyboard": true

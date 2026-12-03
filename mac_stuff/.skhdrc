@@ -3,7 +3,11 @@
 #░▀▀░░▀▀▀░▀░▀░▀▀░░▀▀▀
 
 cmd - return : open -na Ghostty
-cmd - e : open -a Finder
+# teams keeps cmd + e, its search
+cmd - e [
+  "Microsoft Teams" ~
+  *                 : open -a Finder
+]
 # cmd - g : open -a Shortcat
 
 # Cycle through windows

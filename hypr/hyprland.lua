@@ -763,6 +763,7 @@ hl.bind(mainMod .. " + " .. "C", hl.dsp.exec_cmd("wl-copy"))
 hl.bind(mainMod .. " + " .. "V", hl.dsp.exec_cmd("wl-paste"))
 hl.bind(mainMod .. " + " .. "X", hl.dsp.exec_cmd("wl-copy --cut"))
 hl.bind(mainMod .. " + " .. "A", hl.dsp.exec_cmd("wtype -M ctrl a"))
+-- resize (SUPER + CTRL + arrows): the arrow moves the splitter that way, 0 resets
 -- tiled window in the rows layout: resize is a layout msg, the layout ignores window.resize
 local function rows_or(msg, fallback)
 	return function()
@@ -773,29 +774,29 @@ local function rows_or(msg, fallback)
 end
 
 hl.bind(
-	mainMod .. " + " .. "ALT" .. " + " .. "h",
+	mainMod .. " + " .. "CTRL" .. " + " .. "left",
 	hl.dsp.window.resize({ x = -20, y = 0, relative = true }),
 	{ repeating = true }
 )
 
 hl.bind(
-	mainMod .. " + " .. "ALT" .. " + " .. "l",
+	mainMod .. " + " .. "CTRL" .. " + " .. "right",
 	hl.dsp.window.resize({ x = 20, y = 0, relative = true }),
 	{ repeating = true }
 )
 
 hl.bind(
-	mainMod .. " + " .. "ALT" .. " + " .. "k",
+	mainMod .. " + " .. "CTRL" .. " + " .. "up",
 	rows_or("shrink", hl.dsp.window.resize({ x = 0, y = -20, relative = true })),
 	{ repeating = true }
 )
 
 hl.bind(
-	mainMod .. " + " .. "ALT" .. " + " .. "j",
+	mainMod .. " + " .. "CTRL" .. " + " .. "down",
 	rows_or("grow", hl.dsp.window.resize({ x = 0, y = 20, relative = true })),
 	{ repeating = true }
 )
-hl.bind(mainMod .. " + " .. "ALT" .. " + " .. "0", hl.dsp.layout("reset"))
+hl.bind(mainMod .. " + " .. "CTRL" .. " + " .. "0", hl.dsp.layout("reset"))
 
 hl.bind(mainMod .. " + " .. "mouse:272", hl.dsp.window.drag(), { mouse = true })
 hl.bind(mainMod .. " + " .. "mouse:273", hl.dsp.window.resize(), { mouse = true })

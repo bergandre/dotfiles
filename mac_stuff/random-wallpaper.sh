@@ -17,7 +17,7 @@ trap 'rm -f "$USED"' EXIT
 # Pick random unused wallpapers from a directory (one unless a count is given)
 pick_random() {
   local dir="$1" count="${2:-1}"
-  find "$dir" -type f ! -ipath '*/archive/*' ! -name '.DS_Store' \( \
+  find "$dir" -type f ! -ipath '*/gaming/*' ! -ipath '*/archive/*' ! -name '.DS_Store' \( \
     -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' -o -iname '*.webp' \
   \) 2>/dev/null | grep -vxF -f "$USED" | sort -R | head -n "$count"
 }
@@ -42,25 +42,20 @@ set_wallpaper() {
 }
 
 # Main
-# a different random wallpaper per space; the main display comes first and the
-# wallpaper of the space it is showing right now gives the colors
+# one random wallpaper per display, shared by all its spaces; the main display
+# comes first and its wallpaper gives the colors
 WP=""
 ASSIGN=()
 while read -r UUID W H SPACES CURRENT; do
   DIR=$(dir_for "$W" "$H")
   [ -z "$(pick_random "$DIR")" ] && DIR="$ULTRAWIDE_DIR"
   [ -z "$(pick_random "$DIR")" ] && DIR="$QHD_DIR"
-  echo "Setting wallpapers: $UUID ${W}x${H} $SPACES space(s) from $DIR"
-  I=0
-  while IFS= read -r SPACE_WP; do
-    echo "  $SPACE_WP"
-    ASSIGN+=("$UUID=$SPACE_WP")
-    echo "$SPACE_WP" >> "$USED"
-    [ -z "$WP" ] && [ "$I" -eq "$CURRENT" ] && WP="$SPACE_WP"
-    I=$((I + 1))
-  done < <(pick_random "$DIR" "$SPACES")
-  # fewer wallpapers than spaces: they wrap around, so the current space may be past the list
-  [ -z "$WP" ] && WP="${ASSIGN[0]#*=}"
+  DISPLAY_WP=$(pick_random "$DIR")
+  echo "Setting wallpaper: $UUID ${W}x${H} $SPACES space(s) from $DIR"
+  echo "  $DISPLAY_WP"
+  ASSIGN+=("$UUID=$DISPLAY_WP")
+  echo "$DISPLAY_WP" >> "$USED"
+  [ -z "$WP" ] && WP="$DISPLAY_WP"
 done < <(set_wallpaper --displays)
 
 if [ -z "$WP" ]; then

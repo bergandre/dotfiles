@@ -1,6 +1,6 @@
 #!/bin/bash
 # laid out like the linux bar (waybar/bar.jsonc):
-# left: teams, window, news, music | center: spaces | right: stats, net, system, weather + clock
+# left: idle, teams, window, news, music | center: spaces | right: stats, net, system, weather + clock
 
 source "$HOME/.config/sketchybar/colors.sh" # Loads all defined colors
 source "$HOME/.config/sketchybar/icons.sh" # Loads all defined icons
@@ -76,6 +76,7 @@ sketchybar --add item bar_mode left \
 
 if [ "$BAR_MODE" = minimal ]; then
   # Left: app, then the spaces up against the notch
+  source "$ITEM_DIR/idle.sh"
   source "$ITEM_DIR/front_app.sh"
   source "$ITEM_DIR/spaces.sh"
 
@@ -87,6 +88,7 @@ if [ "$BAR_MODE" = minimal ]; then
   source "$ITEM_DIR/battery.sh"
 elif [ "$BAR_MODE" = portrait ]; then
   # Left: state icon and window title (plugins/window_title.sh hides the app name)
+  source "$ITEM_DIR/idle.sh"
   source "$ITEM_DIR/front_app.sh"
 
   # Center
@@ -99,6 +101,7 @@ elif [ "$BAR_MODE" = portrait ]; then
   source "$ITEM_DIR/battery.sh"
 else
   # Left
+  source "$ITEM_DIR/idle.sh"
   source "$ITEM_DIR/teams.sh"
   source "$ITEM_DIR/front_app.sh"
   source "$ITEM_DIR/news.sh"

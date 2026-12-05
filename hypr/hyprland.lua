@@ -171,7 +171,7 @@ hl.device({
 hl.monitor({
 	output = bottom_monitor,
 	mode = "3440x1440@164.90",
-	position = "0x0",
+	position = "0x1440",
 	scale = 1,
 	vrr = 2,
 	bitdepth = 10,
@@ -190,7 +190,7 @@ hl.config({
 hl.monitor({
 	output = top_monitor,
 	mode = "3440x1440@99.98Hz",
-	position = "0x-1440",
+	position = "0x0",
 	scale = 1,
 	disabled = false,
 })
@@ -198,8 +198,8 @@ hl.monitor({
 hl.monitor({
 	output = side_monitor,
 	mode = "2560x1440@99.95",
-	position = "3440x-720",
-	--position = "2320x-720", --this is for tv
+	position = "3440x720",
+	--position = "2320x720", --this is for tv
 	scale = 1,
 	transform = 3,
 	vrr = 3,
@@ -212,7 +212,7 @@ hl.monitor({
 hl.monitor({
 	output = tv,
 	mode = "3840x2160@120",
-	position = "4880x-720",
+	position = "4880x720",
 	scale = 1.00,
 	-- scale = 1.88,
 	bitdepth = 10,
@@ -733,6 +733,7 @@ hl.bind(mainMod .. " + " .. "Z", hl.dsp.send_shortcut({ mods = "CTRL", key = "Z"
 hl.bind(mainMod .. " + " .. "S", hl.dsp.send_shortcut({ mods = "CTRL", key = "S" }))
 hl.bind(mainMod .. " + " .. "F", hl.dsp.send_shortcut({ mods = "CTRL", key = "F" }))
 hl.bind(mainMod .. " + " .. "CTRL" .. " + " .. "S", hl.dsp.exec_cmd("grimblast copy area"))
+hl.bind(mainMod .. " + " .. "CTRL" .. " + " .. "SHIFT" .. " + " .. "S", hl.dsp.exec_cmd("grimblast copy active"))
 hl.bind(mainMod .. " + " .. "SHIFT" .. " + " .. "F", hl.dsp.window.fullscreen_state({ internal = 0, client = 2 }))
 hl.bind(mainMod .. " + " .. "F", hl.dsp.window.fullscreen())
 hl.bind(mainMod .. " + " .. "F", hl.dsp.exec_cmd("$notifycmd 'Fullscreen Mode' SUPER"))
@@ -960,14 +961,14 @@ hl.bind(mainMod .. " + " .. "mouse:273", hl.dsp.window.resize(), { mouse = true 
 --exec-once = ~/Downloads/alvr_streamer_linux/bin/alvr_dashboard
 --Rules for meeeee (styling, poka tut)
 --Do and posle kategoriji i.e. BINDS 2 empty lines
--- Autostart
-hl.on("hyprland.start", function()
-	-- tty1 autologins, so the lock screen is the login
 -- a monitor that was off when the wallpapers were picked gets its one from the same set
 hl.on("monitor.added", function()
 	hl.exec_cmd("~/.local/bin/random-wallpaper.sh --reapply")
 end)
 
+-- Autostart
+hl.on("hyprland.start", function()
+	-- tty1 autologins, so the lock screen is the login
 	hl.exec_cmd("hyprlock")
 	hl.exec_cmd("spotify")
 	--	hl.exec_cmd("steam")

@@ -1,8 +1,14 @@
 # wl-kbptr config, only what differs from the defaults
-# hints (SUPER + G): bigger letters on a dark box, the default see-through one is hard to read
+# hints (SUPER + G): capped letter size, home + top row labels
 [mode_floating]
-label_font_size=18 70% 100
-label_color=#ffff
-label_select_color=#fd0f
+label_font_size=14 50% 18
+label_symbols=asdfghjklqwertyuiop
+# readability: heavy font cut (there is no bold or outline option) on a darker box
+label_font_family=Fira Sans ExtraBold
 selectable_bg_color=#000c
-selectable_border_color=#fffa
+
+# grid (SUPER + SHIFT + G)
+[mode_tile]
+label_symbols=asdfghjklqwertyuiop
+label_font_family=Fira Sans ExtraBold
+selectable_bg_color=#000c

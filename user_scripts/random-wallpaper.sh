@@ -1,11 +1,6 @@
 #!/bin/bash
 # Author : me
 
-ROOT_WP_DIR="$HOME/repositories/wallpapers"
-ULTRAWIDE_DIR="$ROOT_WP_DIR/ultrawide/3440x1440"
-PORTRAIT_DIR="$ROOT_WP_DIR/portrait/2560x1440"
-TELEVISION_DIR="$ROOT_WP_DIR/3840x2160"
-
 PORTRAIT_MONITOR=( "DP-1")
 ULTRAWIDE_MONITORS=( "DP-2" "DP-3" )
 ## Y2K vibes
@@ -25,33 +20,28 @@ done
 ACTIVE_MONITORS=$(hyprctl monitors -j | jq -r '.[].name')
 set_wp() { grep -qx "$1" <<< "$ACTIVE_MONITORS" && hyprctl hyprpaper wallpaper "$1,$2"; }
 
-PORTRAIT_WP=$(find "$PORTRAIT_DIR" -type f ! -ipath '*/archive/*' | shuf -n 1)
-TELEVISION_WP=$(find "$TELEVISION_DIR" -type f ! -ipath '*/archive/*' | shuf -n 1)
-
-mapfile -d '' FILES < <(find "$ULTRAWIDE_DIR" -type f ! -ipath '*/archive/*' ! -ipath '*.DS_Store' \( \
-  -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' -o -iname '*.webp' \
-\) -print0)
-
-if [ "${#FILES[@]}" -eq 0 ]; then
-  echo "No wallpapers found in $ULTRAWIDE_DIR"
-  exit 1
+# the set is always complete (2 ultrawide, portrait, 4k), also for monitors that are off right now;
+# it is saved so a monitor connected later gets its wallpaper from the same set (--reapply)
+SET_FILE="${XDG_CACHE_HOME:-$HOME/.cache}/random-wallpaper-set"
+if [ "$1" != "--reapply" ] || [ ! -s "$SET_FILE" ]; then
+  # wallpapers that share their main colors, picked around one random wallpaper
+  SET=$("$HOME/.local/bin/wallpaper-match.py") || exit 1
+  echo "$SET" > "$SET_FILE"
 fi
+mapfile -t SET < "$SET_FILE"
 
-# loop monitors and assign random wallpaper per monitor
-for MON in "${ULTRAWIDE_MONITORS[@]}"; 
-do
-	echo "$MON" 
-      	WP="${FILES[RANDOM % ${#FILES[@]}]}"
-  echo "$WP"
-  set_wp "$MON" "$WP"
-  MON_WP[$MON]="$WP"
+MON_WP[${ULTRAWIDE_MONITORS[0]}]="${SET[0]}"
+MON_WP[${ULTRAWIDE_MONITORS[1]}]="${SET[1]}"
+MON_WP[$PORTRAIT_MONITOR]="${SET[2]}"
+MON_WP[$TELEVISION_MONITOR]="${SET[3]}"
+
+for MON in "${!MON_WP[@]}"; do
+  echo "$MON ${MON_WP[$MON]}"
+  set_wp "$MON" "${MON_WP[$MON]}"
 done
 
-
-set_wp "$PORTRAIT_MONITOR" "$PORTRAIT_WP"
-set_wp "$TELEVISION_MONITOR" "$TELEVISION_WP"
-MON_WP[$PORTRAIT_MONITOR]="$PORTRAIT_WP"
-MON_WP[$TELEVISION_MONITOR]="$TELEVISION_WP"
+# same set as before, so the colors are already right
+[ "$1" = "--reapply" ] && exit
 
 for MON in "${COLOR_PRIORITY[@]}";
 do

@@ -71,6 +71,7 @@ link user_scripts/audio-out.sh "$HOME/.local/bin/audio-out.sh"
 link user_scripts/rgb-sync.sh "$HOME/.local/bin/rgb-sync.sh"
 
 ## fonts
+link user_scripts/wallpaper-match.py "$HOME/.local/bin/wallpaper-match.py"
 link waybar/fonts/waybar-icons.otf "$HOME/.local/share/fonts/waybar-icons.otf"
 
 ## systemd user units

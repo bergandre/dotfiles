@@ -961,6 +961,11 @@ hl.bind(mainMod .. " + " .. "mouse:273", hl.dsp.window.resize(), { mouse = true 
 -- Autostart
 hl.on("hyprland.start", function()
 	-- tty1 autologins, so the lock screen is the login
+-- a monitor that was off when the wallpapers were picked gets its one from the same set
+hl.on("monitor.added", function()
+	hl.exec_cmd("~/.local/bin/random-wallpaper.sh --reapply")
+end)
+
 	hl.exec_cmd("hyprlock")
 	hl.exec_cmd("spotify")
 	--	hl.exec_cmd("steam")

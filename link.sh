@@ -59,6 +59,10 @@ fi
 link git/.gitconfig "$HOME/.gitconfig"
 link git/ignore "$HOME/.config/git/ignore"
 
+## own repos, cloned next to this one
+link ../qutebrowser "$HOME/.config/qutebrowser"
+link ../newsboat "$HOME/.config/newsboat"
+
 ## pipewire
 link pipewire/client.conf.d/app-routing.conf "$HOME/.config/pipewire/client.conf.d/app-routing.conf"
 link pipewire/pipewire.conf.d/music-sink.conf "$HOME/.config/pipewire/pipewire.conf.d/music-sink.conf"
@@ -67,17 +71,13 @@ link pipewire/pipewire-pulse.conf.d/app-routing.conf "$HOME/.config/pipewire/pip
 ## user scripts
 link user_scripts/backlog-watcher.py "$HOME/.local/bin/backlog-watcher.py"
 link user_scripts/random-wallpaper.sh "$HOME/.local/bin/random-wallpaper.sh"
+link user_scripts/wallpaper-match.py "$HOME/.local/bin/wallpaper-match.py"
 link user_scripts/audio-out.sh "$HOME/.local/bin/audio-out.sh"
 link user_scripts/rgb-sync.sh "$HOME/.local/bin/rgb-sync.sh"
 
 ## fonts
-link user_scripts/wallpaper-match.py "$HOME/.local/bin/wallpaper-match.py"
 link waybar/fonts/waybar-icons.otf "$HOME/.local/share/fonts/waybar-icons.otf"
 
-## systemd user units
-SYSTEMD_USER="$HOME/.config/systemd/user"
-link systemd-services/random-wallpaper.service "$SYSTEMD_USER/random-wallpaper.service"
-link systemd-services/random-wallpaper.timer "$SYSTEMD_USER/random-wallpaper.timer"
 ## thunderbird (the profile dir has a random name and exists after the first start)
 for PROFILE in "$HOME"/.thunderbird/*.default-release "$HOME"/.config/thunderbird/*.default-release; do
   [ -d "$PROFILE" ] || continue
@@ -85,6 +85,10 @@ for PROFILE in "$HOME"/.thunderbird/*.default-release "$HOME"/.config/thunderbir
   link thunderbird/chrome "$PROFILE/chrome"
 done
 
+## systemd user units
+SYSTEMD_USER="$HOME/.config/systemd/user"
+link systemd-services/random-wallpaper.service "$SYSTEMD_USER/random-wallpaper.service"
+link systemd-services/random-wallpaper.timer "$SYSTEMD_USER/random-wallpaper.timer"
 link systemd-services/random-wallpaper.timer "$SYSTEMD_USER/graphical-session.target.wants/random-wallpaper.timer"
 link systemd-services/wayland-wm@hyprland.desktop.service.d/oom.conf "$SYSTEMD_USER/wayland-wm@hyprland.desktop.service.d/oom.conf"
 systemctl --user daemon-reload 2>/dev/null
@@ -104,11 +108,11 @@ echo "sudo install -Dm644 \"$DOTFILES/etc/systemd/system/getty@tty1.service.d/au
 echo "sudo systemctl disable sddm"
 
 echo
-echo "# lact GPU fan curve (copy, lactd rewrites its config), run as root:"
-echo "sudo install -Dm644 \"$DOTFILES/lact/config.yaml\" /etc/lact/config.yaml"
-echo "sudo systemctl enable --now lactd"
-echo
 echo "# thunderbird add-ons (tbkeys), run as root:"
 echo "sudo mkdir -p /etc/thunderbird/policies"
 echo "sudo ln -sfn \"$DOTFILES/thunderbird/policies.json\" /etc/thunderbird/policies/policies.json"
 
+echo
+echo "# lact GPU fan curve (copy, lactd rewrites its config), run as root:"
+echo "sudo install -Dm644 \"$DOTFILES/lact/config.yaml\" /etc/lact/config.yaml"
+echo "sudo systemctl enable --now lactd"

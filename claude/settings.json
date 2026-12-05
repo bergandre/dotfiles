@@ -94,5 +94,6 @@
     }
   },
   "theme": "custom:wow-dungeon",
-  "switchModelsOnFlag": true
+  "switchModelsOnFlag": true,
+  "awaySummaryEnabled": false
 }

@@ -1,0 +1,12 @@
+{
+  "$schema": "https://anthropic.com/claude-code/plugin.schema.json",
+  "name": "music",
+  "version": "0.1.0",
+  "description": "Music helpers via the Spotify and Last.fm MCP servers: discover new artists, deep cuts from known ones, AI-curated playlists, monthly listening reviews on the /mu board",
+  "author": {
+    "name": "bergandre"
+  },
+  "skills": [
+    "./skills/"
+  ]
+}

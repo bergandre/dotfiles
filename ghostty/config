@@ -29,3 +29,4 @@ keybind = ctrl+page_up=goto_split:previous
 keybind = ctrl+page_down=goto_split:next
 keybind = ctrl+shift+o=new_split:right
 keybind = ctrl+shift+e=new_split:down
+keybind = ctrl+enter=unbind

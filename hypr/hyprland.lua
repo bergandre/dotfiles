@@ -812,8 +812,10 @@ hl.bind(hyper .. " + " .. "LEFT", hl.dsp.exec_cmd("~/.config/waybar/scripts/medi
 
 hl.bind(hyper .. " + " .. "SPACE", hl.dsp.exec_cmd("~/.config/waybar/scripts/media-toast.sh music play-pause"))
 
-hl.bind(hyper .. " + " .. "UP", hl.dsp.exec_cmd("~/.config/waybar/scripts/media-toast.sh music volume 0.1+"))
-hl.bind(hyper .. " + " .. "DOWN", hl.dsp.exec_cmd("~/.config/waybar/scripts/media-toast.sh music volume 0.1-"))
+hl.bind(hyper .. " + " .. "UP", hl.dsp.exec_cmd("~/.config/waybar/scripts/media-toast.sh music volume 0.03+"))
+hl.bind(hyper .. " + " .. "DOWN", hl.dsp.exec_cmd("~/.config/waybar/scripts/media-toast.sh music volume 0.03-"))
+
+hl.bind(hyper .. " + " .. "B", hl.dsp.exec_cmd("~/.config/waybar/scripts/spotify-like.sh"))
 
 -- youtube (firefox)
 

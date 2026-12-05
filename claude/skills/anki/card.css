@@ -1,0 +1,24 @@
+/* Flashcard answer side (anki skill). Metadata: [!card|<color>]
+   Same shape as the Diablo cards in the gaming vault (d4.css), without the game colors. */
+.callout[data-callout="card"] {
+  --c: #e3e0d9;
+  --callout-color: 227, 224, 217;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--c) 18%, #1c1c1f), #1c1c1f 70%);
+  color: #e3e0d9;
+  border: 1px solid color-mix(in srgb, var(--c) 60%, transparent);
+  border-left: 4px solid var(--c);
+}
+.callout[data-callout="card"] .callout-icon { display: none; }
+.callout[data-callout="card"] .callout-title-inner { color: var(--c); font-variant: small-caps; letter-spacing: .04em; }
+.callout[data-callout="card"] .callout-content > p:first-child > em:first-child { font-size: .85em; opacity: .8; }
+/* the answer that matters */
+.callout[data-callout="card"] strong { display: block; margin: .4em 0; font-size: 1.25em; color: var(--c); }
+/* source text: reference only */
+.callout[data-callout="card"] small { display: block; opacity: .55; line-height: 1.35; }
+
+.callout[data-callout="card"][data-callout-metadata~="blue"]   { --c: #55afe7; }
+.callout[data-callout="card"][data-callout-metadata~="yellow"] { --c: #e7c555; }
+.callout[data-callout="card"][data-callout-metadata~="red"]    { --c: #e75755; }
+.callout[data-callout="card"][data-callout-metadata~="orange"] { --c: #ed864f; }
+.callout[data-callout="card"][data-callout-metadata~="purple"] { --c: #e755cc; }
+.callout[data-callout="card"][data-callout-metadata~="green"]  { --c: #7bc96f; }

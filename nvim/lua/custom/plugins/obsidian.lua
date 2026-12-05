@@ -17,15 +17,14 @@ return {
 		opts = {
 			legacy_commands = false, -- only `:Obsidian <subcommand>`, no `:ObsidianFoo`
 			workspaces = {
-				vault("programming"),
+				vault("tech"),
 				vault("supernova", {
 					templates = { folder = "Templates" },
 					attachments = { img_folder = "RANDOM/attachments" },
 				}),
 				vault("glava7"),
-				vault("setup"),
 				vault("gaming"),
-				vault("syncreborn"),
+				vault("supernova_reborn"),
 			},
 			picker = { name = "telescope.nvim" },
 			-- Keep note filenames equal to their titles, like Obsidian does

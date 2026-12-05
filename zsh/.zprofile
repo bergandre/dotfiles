@@ -5,7 +5,7 @@
 
 ### JUST SOME OBSIDIAN STUFF
 export OBSIDIAN="$HOME/Documents/obsidian/"
-export KEYBINDS="$HOME/Documents/obsidian/setup/hotkeys"
+export KEYBINDS="$HOME/Documents/obsidian/tech/hotkeys"
 export PROGRAMMING_KB="$OBSIDIAN/programming"
 
 [ "$(tty)" = "/dev/tty1" ] && exec uwsm start default

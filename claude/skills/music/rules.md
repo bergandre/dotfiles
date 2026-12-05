@@ -3,7 +3,7 @@
 Tools are `mcp__spotify__*` and `mcp__lastfm__*` (load with ToolSearch). If a server
 is not connected, say so in one line and point at `~/.claude/skills/music/README.md`.
 
-Board: `~/Documents/obsidian/syncreborn/boards/mu/` - `discover/` and `reviews/`
+Board: `~/Documents/obsidian/supernova_reborn/boards/mu/` - `discover/` and `reviews/`
 belong to these skills; anything else at the board root is the user's own, leave it.
 Notes are in English.
 

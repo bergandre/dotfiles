@@ -5,7 +5,7 @@ disable-model-invocation: true
 argument-hint: [what to record / which note]
 ---
 
-Record into the vault `~/Documents/obsidian/setup/` what the user asks: $ARGUMENTS
+Record into the vault `~/Documents/obsidian/tech/` what the user asks: $ARGUMENTS
 (if empty — the non-obvious results of this session; list them and confirm first).
 
 ## Where

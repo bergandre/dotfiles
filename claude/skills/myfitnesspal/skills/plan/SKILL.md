@@ -35,7 +35,7 @@ These come from the user and outrank a tidy calorie fit:
 ## 2. What to pick from
 
 - Recipes with tracked КБЖУ on the cooking board,
-  `~/Documents/obsidian/syncreborn/boards/ck/` (`grep -rlE "КБЖУ|ккал"`): the
+  `~/Documents/obsidian/supernova_reborn/boards/ck/` (`grep -rlE "КБЖУ|ккал"`): the
   `## Сводка` table of a recipe folder has per-portion numbers for each variation.
 - `fitness_list_food_pins`: recently logged products are a hint of what is at
   home - a hint, not a fact. The fridge is unknown unless the user says.

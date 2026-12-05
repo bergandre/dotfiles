@@ -418,7 +418,6 @@
   },
   "custom/music": {
     "exec": "~/.config/waybar/scripts/music.sh",
-    "interval": 0.5,
     "return-type": "json",
     "on-click": "~/.config/waybar/scripts/music-ctl.sh play-pause",
     "on-scroll-up": "~/.config/waybar/scripts/music-ctl.sh volume 0.05+",

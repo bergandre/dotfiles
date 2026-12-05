@@ -36,3 +36,9 @@ karabiner/automatic_backups
 sketchybar/matugen-colors.sh
 borders/matugen-colors
 hammerspoon/matugen-colors.lua
+
+# spotify mcp login token, written to the folder claude was started in
+.cache
+
+# skills deleted from inside Claude Code
+claude/skills/.trash/

@@ -67,3 +67,50 @@ extract () {
         (*) echo "Unable to extract '$1'." ;;
     esac
 }
+
+# tired of a wallpaper: move the one on the focused monitor (or on $1) to its archive, pick new ones
+wpa() {
+    local mon="${1:-$(hyprctl monitors -j | jq -r '.[] | select(.focused) | .name')}"
+    local wp="$(hyprctl hyprpaper listactive | sed -n "s/^$mon: //p")"
+    if [ ! -f "$wp" ]
+    then
+        echo "no wallpaper found for '$mon'."
+        return 1
+    fi
+    local root
+    for root in ultrawide/3440x1440 portrait/2560x1440 3840x2160
+    do
+        root="$HOME/repositories/wallpapers/$root"
+        if [[ "$wp" == "$root"/* ]]
+        then
+            mv -v "$wp" "$root/archive/" && random-wallpaper.sh
+            return
+        fi
+    done
+    echo "'$wp' is not in a wallpaper folder."
+    return 1
+}
+
+# go through the pictures in the current folder: m marks, q quits and copies the marked ones
+pickwp() {
+    nsxiv -to . | xargs -rd '\n' cp -vt "$HOME/repositories/wallpapers/to-be-processed"
+}
+
+# pick a Bitwarden login with fzf and put its password on the clipboard
+bwp() {
+    # the session key lives in the kernel keyring, shared with qute-bitwarden, until logout
+    local key
+    key="$(keyctl request user bw_session 2>/dev/null)" && export BW_SESSION="$(keyctl pipe "$key")"
+    if ! bw unlock --check &>/dev/null
+    then
+        export BW_SESSION="$(bw unlock --raw)"
+        [[ -n "$BW_SESSION" ]] || return
+        keyctl padd user bw_session @u <<< "$BW_SESSION" >/dev/null
+    fi
+    # fetch before fzf starts, so bw can never prompt while fzf owns the terminal
+    local items
+    items="$(bw list items --nointeraction)" || return
+    local id="$(jq -r '.[] | select(.login) | [.id, .name, .login.username] | @tsv' <<< "$items" \
+        | fzf --delimiter='\t' --with-nth=2.. | cut -f1)"
+    [[ -n "$id" ]] && bw get password "$id" | wl-copy
+}

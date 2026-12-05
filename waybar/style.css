@@ -181,7 +181,7 @@ tooltip {
 }
 
 /* own pill, not a group: an empty group would leave an empty pill when nothing plays */
-#custom-music, #custom-news {
+#custom-music, #custom-news, #custom-claude {
   background-color: alpha(@foreground, 0.1);
   margin: 4px 2px;
   padding: 0px 8px;
@@ -192,6 +192,11 @@ tooltip {
 #custom-news.alert {
   color: @error;
   font-weight: bold;
+}
+
+/* orange so it stands out from the stats next to it; blocked sessions are bold (see the script) */
+#custom-claude {
+  color: @warning;
 }
 
 #power-profiles-daemon,

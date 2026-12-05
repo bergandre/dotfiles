@@ -15,6 +15,54 @@
             "command": "jq -r \".prompt // empty\" | grep -qiE \"to-?do\" && printf \"%s\" \"{\\\"hookSpecificOutput\\\":{\\\"hookEventName\\\":\\\"UserPromptSubmit\\\",\\\"additionalContext\\\":\\\"The user mentioned a todo. Any todo goes to TickTick: invoke the ticktick:add skill. Never write todos into Obsidian notes or other files.\\\"}}\" || true"
           }
         ]
+      },
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "s=~/.config/waybar/scripts/claude-waiting.sh; [ -x $s ] && $s hook || true"
+          }
+        ]
+      }
+    ],
+    "Notification": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "s=~/.config/waybar/scripts/claude-waiting.sh; [ -x $s ] && $s hook || true"
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "s=~/.config/waybar/scripts/claude-waiting.sh; [ -x $s ] && $s hook || true"
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "s=~/.config/waybar/scripts/claude-waiting.sh; [ -x $s ] && $s hook || true"
+          }
+        ]
+      }
+    ],
+    "SessionEnd": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "s=~/.config/waybar/scripts/claude-waiting.sh; [ -x $s ] && $s hook || true"
+          }
+        ]
       }
     ]
   },

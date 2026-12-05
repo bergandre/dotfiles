@@ -4,7 +4,7 @@
 # picked by clock, not a counter: every bar runs its own copy and they stay in sync
 # runs twice a second, so the hot path is bash built-ins + one jq
 
-width=65   # chars visible (left side also holds a window title of up to 50)
+width=50   # chars visible (left side also holds a window title of up to 30)
 hold=4     # ticks (0.5s each) to pause at start and end of a scroll
 short=16   # ticks to show an item that fits without scrolling
 db=~/.local/share/newsboat/cache.db

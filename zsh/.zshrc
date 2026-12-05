@@ -41,8 +41,6 @@ zinit wait lucid for \
     scarvalhojr/aoc-cli \
   as'null' id-as'angular-cli' node'ng <- !@angular/cli -> ng' atload'source <(ng completion script)' \
     zdharma-continuum/null \
-  atload'!_zsh_autosuggest_start' \
-    zsh-users/zsh-autosuggestions \
   atinit'ZINIT[COMPINIT_OPTS]=-C; zicompinit; zicdreplay' \
     zdharma-continuum/fast-syntax-highlighting # must stay last: runs compinit
 

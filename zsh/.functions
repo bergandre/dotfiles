@@ -96,8 +96,8 @@ pickwp() {
     nsxiv -to . | xargs -rd '\n' cp -vt "$HOME/repositories/wallpapers/to-be-processed"
 }
 
-# pick a Bitwarden login with fzf and put its password on the clipboard
-bwp() {
+# unlock Bitwarden for this shell, asking for the master password only when needed
+_bw_unlock() {
     # the session key lives in the kernel keyring, shared with qute-bitwarden, until logout
     local key
     key="$(keyctl request user bw_session 2>/dev/null)" && export BW_SESSION="$(keyctl pipe "$key")"
@@ -107,6 +107,27 @@ bwp() {
         [[ -n "$BW_SESSION" ]] || return
         keyctl padd user bw_session @u <<< "$BW_SESSION" >/dev/null
     fi
+}
+
+# save a new Bitwarden login: bwadd <name> [username], the password is asked for
+bwadd() {
+    [[ -n "$1" ]] || { echo "usage: bwadd <name> [username]"; return 1 }
+    _bw_unlock || return
+    local pw
+    # -s: typed hidden, and the password never lands in the shell history
+    read -s "pw?Password: "
+    echo
+    [[ -n "$pw" ]] || return
+    # --arg hands the values to jq as strings, so quotes in a password cannot break the JSON
+    bw get template item \
+        | jq --arg n "$1" --arg u "$2" --arg pw "$pw" \
+            '.name=$n | .notes=null | .login={username:(if $u == "" then null else $u end), password:$pw, uris:[], totp:null}' \
+        | bw encode | bw create item >/dev/null && echo "saved '$1'"
+}
+
+# pick a Bitwarden login with fzf and put its password on the clipboard
+bwp() {
+    _bw_unlock || return
     # fetch before fzf starts, so bw can never prompt while fzf owns the terminal
     local items
     items="$(bw list items --nointeraction)" || return
@@ -114,3 +135,20 @@ bwp() {
         | fzf --delimiter='\t' --with-nth=2.. | cut -f1)"
     [[ -n "$id" ]] && bw get password "$id" | wl-copy
 }
+
+# tab after `claude --resume`: sessions of the current folder, newest first, titles as descriptions
+_claude() {
+    [[ ${words[CURRENT-1]} == (-r|--resume) ]] || { _default; return }
+    local f title
+    local -a sessions
+    # (Nom): no error when nothing matches, sorted by modification time
+    for f in ~/.claude/projects/${PWD//[^a-zA-Z0-9]/-}/*.jsonl(Nom)
+    do
+        title="$(grep -o '"aiTitle":"[^"]*"' "$f" | tail -1)"
+        title="${${title#*:\"}%\"}"
+        sessions+=("${f:t:r}:${title//:/\\:}")
+    done
+    # -V keeps our order instead of sorting by id
+    _describe -V 'session' sessions
+}
+compdef _claude claude

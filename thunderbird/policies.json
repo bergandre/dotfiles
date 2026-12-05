@@ -1,0 +1,10 @@
+{
+  "policies": {
+    "ExtensionSettings": {
+      "tbkeys@addons.thunderbird.net": {
+        "installation_mode": "normal_installed",
+        "install_url": "https://github.com/wshanks/tbkeys/releases/latest/download/tbkeys.xpi"
+      }
+    }
+  }
+}

@@ -78,6 +78,13 @@ link waybar/fonts/waybar-icons.otf "$HOME/.local/share/fonts/waybar-icons.otf"
 SYSTEMD_USER="$HOME/.config/systemd/user"
 link systemd-services/random-wallpaper.service "$SYSTEMD_USER/random-wallpaper.service"
 link systemd-services/random-wallpaper.timer "$SYSTEMD_USER/random-wallpaper.timer"
+## thunderbird (the profile dir has a random name and exists after the first start)
+for PROFILE in "$HOME"/.thunderbird/*.default-release "$HOME"/.config/thunderbird/*.default-release; do
+  [ -d "$PROFILE" ] || continue
+  link thunderbird/user.js "$PROFILE/user.js"
+  link thunderbird/chrome "$PROFILE/chrome"
+done
+
 link systemd-services/random-wallpaper.timer "$SYSTEMD_USER/graphical-session.target.wants/random-wallpaper.timer"
 link systemd-services/wayland-wm@hyprland.desktop.service.d/oom.conf "$SYSTEMD_USER/wayland-wm@hyprland.desktop.service.d/oom.conf"
 systemctl --user daemon-reload 2>/dev/null
@@ -100,3 +107,8 @@ echo
 echo "# lact GPU fan curve (copy, lactd rewrites its config), run as root:"
 echo "sudo install -Dm644 \"$DOTFILES/lact/config.yaml\" /etc/lact/config.yaml"
 echo "sudo systemctl enable --now lactd"
+echo
+echo "# thunderbird add-ons (tbkeys), run as root:"
+echo "sudo mkdir -p /etc/thunderbird/policies"
+echo "sudo ln -sfn \"$DOTFILES/thunderbird/policies.json\" /etc/thunderbird/policies/policies.json"
+

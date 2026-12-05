@@ -6,6 +6,7 @@
 - Если не уверен — скажи "не уверен", а не выдумывай правдоподобное.
 - It is fine to delete temporary and placeholder files, however in general, consult before doing destructive actions
 - Я учусь: когда используешь неочевидный приём, одной строкой поясни почему.
+- Commands you show me or write into notes: the barest form that works. Add a flag only if it is required or clearly worth it (e.g. a real speed-up); no flags that restate defaults or are there out of caution.
 
 ## Working style
 - Any todo I mention goes to TickTick (skill ticktick:add) — never into notes or files.
@@ -14,6 +15,10 @@
 ## Obsidian
 Where notes go (local file, not in this repo):
 @~/.claude/obsidian-vaults.md
+
+## Repos
+My ricing is several repos, not just dotfiles (local file, not in this repo):
+@~/.claude/repos.md
 
 ## Git / commits
 

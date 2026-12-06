@@ -20,6 +20,12 @@ Where notes go (local file, not in this repo):
 My ricing is several repos, not just dotfiles (local file, not in this repo):
 @~/.claude/repos.md
 
+## Naming
+Pick one separator and never mix: **kebab-case** for anything on disk (files, folders, repos, vaults) → `supernova-vault-reborn`.
+- Why kebab-case: there is no Shift to press, it is safe in URLs, and it does not rely on letter case, which matters because macOS filesystems are case-insensitive by default (`supernovaVault` and `supernovavault` collide there).
+- Inside code: follow the language rather than your taste, so `snake_case` for shell, Python and Lua variables, and `camelCase` for Java and JS.
+- Mixing `_` and `-`: this is only justified when the two mean different things, with `_` separating fields and `-` separating words inside a field, as in `2026-12-06_backup-home_v2`. With no fields, use one separator.
+
 ## Git / commits
 
 ## Communication

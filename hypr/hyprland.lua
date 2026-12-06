@@ -983,5 +983,7 @@ hl.on("hyprland.start", function()
 	hl.exec_cmd("hyprctl reload")
 	hl.exec_cmd("sleep 3 && ticktick")
 	hl.exec_cmd("thunderbird")
+	-- per-window keyd bindings (keyd/app/app.conf), needs the keyd group
+	hl.exec_cmd("keyd-application-mapper -d")
 	hl.exec_cmd("bottles-cli run -b bottleNetV12 -p 'Battle.net'")
 end)

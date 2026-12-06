@@ -63,6 +63,9 @@ link git/ignore "$HOME/.config/git/ignore"
 link ../qutebrowser "$HOME/.config/qutebrowser"
 link ../newsboat "$HOME/.config/newsboat"
 
+## keyd per-window bindings (the device configs in keyd/*.conf go to /etc, see below)
+link keyd/app/app.conf "$HOME/.config/keyd/app.conf"
+
 ## pipewire
 link pipewire/client.conf.d/app-routing.conf "$HOME/.config/pipewire/client.conf.d/app-routing.conf"
 link pipewire/pipewire.conf.d/music-sink.conf "$HOME/.config/pipewire/pipewire.conf.d/music-sink.conf"

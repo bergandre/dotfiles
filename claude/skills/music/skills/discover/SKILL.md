@@ -15,9 +15,12 @@ Only new artists here. Unheard tracks from artists the user already plays is the
 ## 1. Update old verdicts
 
 In every note under `mu/discover/`, for each pick whose verdict is empty, `ignored`
-or `tried`: take the artist's personal play count (`get_artist_info`) and check the
-pick's tracks with `check_saved_tracks` (ids are in the note's track links), then
-write the verdict. `hit` and `rejected` stay as they are.
+or `tried`: count the plays and likes since that section's date (see "Verdict" in
+the rules - never the all-time play count), then write the verdict. `hit` and
+`rejected` stay as they are.
+
+Likes from the same window that are not by a picked artist go under the section as
+a `Found on the way:` line - they show where the direction pulled the user.
 
 ## 2. Pick one direction
 
@@ -39,7 +42,9 @@ One session is one direction; never mix them in a playlist.
   direction's `hit` artists, or on the user's top artists in it.
 
 Lean towards what earlier hits in this direction have in common; stay away from
-what the rejected ones share.
+what the rejected ones share. When the request names a mood, search every discover
+note for that mood first: what was a hit or rejected under it counts across
+directions (e.g. "no vocals when ...").
 
 ## 4. Keep only artists new to the user
 
@@ -64,13 +69,16 @@ tracks of one artist next to each other.
 ## 2026-12-05
 
 Seed: last month's top artists (KRAZKA, Marie Vaunt, T78)
+Mood: driving, rainy day
 
 | Artist | Why | Tracks | Verdict |
 |---|---|---|---|
 | Name | one phrase from the Last.fm reason | [Track](https://open.spotify.com/track/<id>), [Track](...) | |
 ```
 
-The verdict stays empty until the next session fills it.
+The verdict stays empty until the next session fills it. `Mood:` is what the user
+said they were doing or feeling; leave the line out when they named none, don't
+guess one.
 
 ## 8. Report
 

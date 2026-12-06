@@ -3,7 +3,7 @@
 Tools are `mcp__spotify__*` and `mcp__lastfm__*` (load with ToolSearch). If a server
 is not connected, say so in one line and point at `~/.claude/skills/music/README.md`.
 
-Board: `~/Documents/obsidian/supernova_reborn/boards/mu/` - `discover/` and `reviews/`
+Board: `~/Documents/obsidian/supernova-reborn/boards/mu/` - `discover/` and `reviews/`
 belong to these skills; anything else at the board root is the user's own, leave it.
 Notes are in English.
 
@@ -26,11 +26,23 @@ Notes are in English.
   (`get_artist_info`, the personal play count), not named in any note under
   `mu/discover/`, and not followed on Spotify (`check_following_artists`).
 - **Known artist:** 30 or more scrobbles ever.
-- **Verdict** on a pick, from what happened after it was suggested:
-  - `hit` - one of its tracks is liked (`check_saved_tracks`) or the artist has 10+ scrobbles
-  - `tried` - 1-9 scrobbles
-  - `ignored` - 0 scrobbles
+- **Verdict** on a pick, from what happened between the day it was suggested (the
+  date of its section in the note) and now. All-time numbers are never used here:
+  they count listening from before the pick.
+  - Plays in the window: `get_weekly_track_chart` with `from` = the section date,
+    `to` = now, `limit` 1000 (one call covers every pick of that section; match
+    artist names loosely, "Franky Jones" is "Jones & Stephenson").
+  - Likes in the window: `get_saved_tracks`, newest first, down to the section date
+    (`added_at`). A like of any track by the artist counts, not only the picked one.
+  - `hit` - a track by the artist was liked in the window, or 10+ plays in it, or
+    the user said they liked it
+  - `tried` - 1-9 plays in the window
+  - `ignored` - 0 plays in the window
   - `rejected` - the user said so; never overwritten by the others
+- **Mood:** what the user was doing or feeling when they asked or reacted ("driving,
+  rainy day", "gym", "coding at night"). A direction is not good or bad on its own,
+  it works or fails for a mood, so a verdict the user gives is written with its mood
+  when they name one ("rejected (mood: ...)"), and each session records its mood.
 
 ## Replacing the contents of a rolling playlist
 

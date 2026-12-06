@@ -54,7 +54,7 @@ option so a one-word answer is enough.
 
 ### Saved meals
 
-`~/Documents/obsidian/supernova_reborn/boards/ck/myfitnesspal/` is an export of what
+`~/Documents/obsidian/supernova-reborn/boards/fit/myfitnesspal/` is an export of what
 the user created on MFP: `Meals.md` (saved meals - one heading per meal, each
 line a diary entry with its exact name, amount, kcal and macros) and `Foods.md`
 (their own foods, per serving). The user's own definition beats a guess from
@@ -135,7 +135,7 @@ likely answer first. In the report, name the step each item's numbers came from.
 
 ## 4. Dishes from the cooking board
 
-Recipes live in `~/Documents/obsidian/supernova_reborn/boards/ck/`. A dish with its own
+Recipes live in `~/Documents/obsidian/supernova-reborn/boards/ck/`. A dish with its own
 folder (`<Блюдо>/<Блюдо>.md` + `<Блюдо>/Ингредиенты.md`) has per-portion
 amounts and label values for every product.
 

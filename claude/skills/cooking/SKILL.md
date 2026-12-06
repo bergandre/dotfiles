@@ -7,7 +7,7 @@ argument-hint: [recipe source - photo, link, or "как я делал X"]
 Make or update a recipe note: $ARGUMENTS
 
 ## Where
-- Board: `~/Documents/obsidian/supernova_reborn/boards/ck/`
+- Board: `~/Documents/obsidian/supernova-reborn/boards/ck/`
 - Appliance recipes go in a subfolder named after the appliance (`Мультиварка/`, ...).
   Create a new subfolder only for a new appliance.
 - A recipe with variations and tracked КБЖУ gets its own folder named after the
@@ -115,7 +115,7 @@ saying **when** it goes in. Reference: `Пельмени LAGE.md`.
 - Order the list by when things go in; under it, a legend of only the icons used.
 - Always write `|18` (Obsidian's native size). Never `|inline` - that is the WoW
   vault's theme trick and renders full-size here.
-- Icons: `~/Documents/obsidian/supernova_reborn/boards/ck/icons/`
+- Icons: `~/Documents/obsidian/supernova-reborn/boards/ck/icons/`
   - `fire.svg` - нагрев: поставить на огонь, довести до кипения, разогреть сковороду
   - `boil.svg` - кидается в уже кипящую воду
   - `timer.svg` - по времени: "вари N мин", "за N мин до конца"
@@ -133,7 +133,7 @@ saying **when** it goes in. Reference: `Пельмени LAGE.md`.
 - New stage (духовка, сковорода, отдых, холодильник...): draw a 32x32 SVG in the
   same style (rounded square, dark tint background, simple bright shape), render
   it with `rsvg-convert -w 96` and look at it before use, then add it to this list.
-- Styling: `supernova_reborn/.obsidian/snippets/cooking.css` (enabled, confirmed working
+- Styling: `supernova-reborn/.obsidian/snippets/cooking.css` (enabled, confirmed working
   2026-11-18) aligns icons to the text line and adds a WoW-style grey frame. It
   matches `img[src*="/ck/icons/"]`, so new icons must stay in that folder.
   Obsidian ignores edits to `appearance.json` made while it runs - if styling

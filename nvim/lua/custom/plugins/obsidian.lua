@@ -24,7 +24,7 @@ return {
 				}),
 				vault("glava7"),
 				vault("gaming"),
-				vault("supernova_reborn"),
+				vault("supernova-reborn"),
 			},
 			picker = { name = "telescope.nvim" },
 			-- Keep note filenames equal to their titles, like Obsidian does

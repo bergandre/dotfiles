@@ -5,7 +5,7 @@
       "Bash(msmtp:*)"
     ]
   },
-  "model": "fable",
+  "model": "opus",
   "hooks": {
     "UserPromptSubmit": [
       {
@@ -93,7 +93,7 @@
       "effortLevel": "high"
     }
   },
+  "awaySummaryEnabled": false,
   "theme": "custom:wow-dungeon",
-  "switchModelsOnFlag": true,
-  "awaySummaryEnabled": false
+  "switchModelsOnFlag": true
 }

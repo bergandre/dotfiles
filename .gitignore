@@ -42,3 +42,6 @@ hammerspoon/matugen-colors.lua
 
 # skills deleted from inside Claude Code
 claude/skills/.trash/
+
+# macOS finder metadata
+.DS_Store

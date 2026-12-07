@@ -142,8 +142,8 @@ shift + cmd - 0x1E : wid=$(yabai -m query --windows --window | jq -r '.id'); yab
 hyper - space : $HOME/repositories/dotfiles/mac_stuff/media-toast.sh music play-pause
 hyper - right : $HOME/repositories/dotfiles/mac_stuff/media-toast.sh music next
 hyper - left : $HOME/repositories/dotfiles/mac_stuff/media-toast.sh music previous
-hyper - up : $HOME/repositories/dotfiles/mac_stuff/media-toast.sh music volume 10+
-hyper - down : $HOME/repositories/dotfiles/mac_stuff/media-toast.sh music volume 10-
+hyper - up : $HOME/repositories/dotfiles/mac_stuff/media-toast.sh music volume 3+
+hyper - down : $HOME/repositories/dotfiles/mac_stuff/media-toast.sh music volume 3-
 
 # # --- YouTube Controls (Now Playing, needs: brew install media-control) ---
 hyper - k : $HOME/repositories/dotfiles/mac_stuff/media-toast.sh now play-pause

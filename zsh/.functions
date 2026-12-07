@@ -112,6 +112,7 @@ pickwp() {
 # unlock Bitwarden for this shell, asking for the master password only when needed
 _bw_unlock() {
     # the session key lives in the kernel keyring, shared with qute-bitwarden, until logout
+    # (the mac has a keyctl stand-in on the keychain: mac_stuff/keyctl)
     local key
     key="$(keyctl request user bw_session 2>/dev/null)" && export BW_SESSION="$(keyctl pipe "$key")"
     if ! bw unlock --check &>/dev/null
@@ -146,7 +147,9 @@ bwp() {
     items="$(bw list items --nointeraction)" || return
     local id="$(jq -r '.[] | select(.login) | [.id, .name, .login.username] | @tsv' <<< "$items" \
         | fzf --delimiter='\t' --with-nth=2.. | cut -f1)"
-    [[ -n "$id" ]] && bw get password "$id" | wl-copy
+    local copy=wl-copy
+    (( $+commands[wl-copy] )) || copy=pbcopy
+    [[ -n "$id" ]] && bw get password "$id" | $copy
 }
 
 # tab after `claude --resume`: sessions of the current folder, newest first, titles as descriptions

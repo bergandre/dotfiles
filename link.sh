@@ -50,7 +50,13 @@ if [ "$OS" = Darwin ]; then
   link hammerspoon "$HOME/.hammerspoon"
   link ../qutebrowser "$HOME/.qutebrowser"
   link kiro/hooks/claude-waiting.json "$HOME/.kiro/hooks/claude-waiting.json"
+  # bitwarden: keyctl on the keychain, and qute-bitwarden (v3.7.0, the mac app does not ship its userscripts)
+  link mac_stuff/keyctl "$HOME/.local/bin/keyctl"
+  link mac_stuff/qute-bitwarden "$HOME/Library/Application Support/qutebrowser/userscripts/qute-bitwarden"
   link mac_stuff/com.user.random-wallpaper.plist "$HOME/Library/LaunchAgents/com.user.random-wallpaper.plist"
+  echo
+  echo "# qute-bitwarden needs tldextract, pyperclip in the venv qutebrowser puts first on PATH, run once:"
+  echo "python3 -m venv ~/.local/share/qute-venv && ~/.local/share/qute-venv/bin/pip install tldextract pyperclip"
   echo
   echo "# wallpaper every 4h, run once:"
   echo "launchctl bootstrap gui/\$UID ~/Library/LaunchAgents/com.user.random-wallpaper.plist"

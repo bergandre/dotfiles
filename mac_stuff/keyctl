@@ -1,0 +1,29 @@
+#!/bin/bash
+# the few keyctl calls the bitwarden scripts make (zsh _bw_unlock, qute-bitwarden), on the mac keychain
+# linux keeps the bw session key in the kernel keyring; here a "user" key is a generic password with
+# service keyctl and the key name as account, and the key id is just that name
+# request user <name>, add user <name> <value> @u, padd user <name> @u (value on stdin), pipe <id>,
+# purge user <name>; timeout is ignored (qute-bitwarden runs with --auto-lock -1 anyway)
+
+case $1 in
+  request)
+    security find-generic-password -s keyctl -a "$3" > /dev/null 2>&1 || exit 1
+    echo "$3"
+    ;;
+  add|padd)
+    if [ "$1" = add ]; then value=$4; else value=$(cat); fi
+    security add-generic-password -U -s keyctl -a "$3" -w "$value" || exit 1
+    echo "$3"
+    ;;
+  pipe)
+    security find-generic-password -s keyctl -a "$2" -w
+    ;;
+  purge)
+    security delete-generic-password -s keyctl -a "$3" > /dev/null 2>&1
+    ;;
+  timeout) ;;
+  *)
+    echo "keyctl (mac): $1 is not supported" >&2
+    exit 1
+    ;;
+esac

@@ -26,6 +26,14 @@ cmd - f : yabai -m window --toggle zoom-fullscreen; sketchybar --trigger window_
 cmd - q : yabai -m window --close
 shift + cmd - q : kill -9 $(yabai -m query --windows --window | jq -r '.pid')
 
+# Answer a system prompt ("Allow ... ?"): it can't take focus, so press its buttons, left to right z / x / c
+hyper - z : osascript -e 'tell application "System Events" to click button 1 of window 1 of process "UserNotificationCenter"'
+hyper - x : osascript -e 'tell application "System Events" to click button 2 of window 1 of process "UserNotificationCenter"'
+hyper - c : osascript -e 'tell application "System Events" to click button 3 of window 1 of process "UserNotificationCenter"'
+
+# Screenshot of the focused window to the clipboard, no mouse (skhd needs the screen recording permission)
+shift + ctrl + cmd - s : screencapture -c -o -l "$(yabai -m query --windows --window | jq -r '.id')"
+
 # Resize windows (ctrl + cmd + arrows): the arrow moves the splitter that way, 0 evens them out
 ctrl + cmd - left  : yabai -m window --resize right:-20:0 || yabai -m window --resize left:-20:0; sketchybar --trigger window_focus
 ctrl + cmd - right : yabai -m window --resize right:20:0 || yabai -m window --resize left:20:0; sketchybar --trigger window_focus
@@ -157,3 +165,6 @@ hyper - o : sketchybar --bar hidden=toggle
 # # --- Magic scratchpad (Hyprland's SUPER+S; cmd+s stays save here) ---
 hyper - s : $HOME/repositories/dotfiles/mac_stuff/magic.sh
 hyper - r : $HOME/repositories/dotfiles/mac_stuff/magic.sh recover
+
+# # --- Global mic mute: input volume to 0 and back, shown in the teams pill ---
+hyper - m : $HOME/repositories/dotfiles/mac_stuff/mic-mute.sh

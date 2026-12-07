@@ -41,8 +41,21 @@ set_wallpaper() {
   "$PYTHON_VENV" "$SCRIPT_DIR/set-wallpaper-all-spaces.py" "$@"
 }
 
+# Wallpapers that share their main colors (ultrawide, ultrawide, portrait, 4k),
+# picked around one random wallpaper by the linux script
+SET=$(mktemp)
+trap 'rm -f "$USED" "$SET"' EXIT
+"$PYTHON_VENV" "$SCRIPT_DIR/../user_scripts/wallpaper-match.py" > "$SET"
+
+# The next wallpaper of the set that lives in a directory, random when the set has none left
+pick_matching() {
+  local wp
+  wp=$(grep -F "$1/" "$SET" | grep -vxF -f "$USED" | head -n 1)
+  [ -n "$wp" ] && echo "$wp" || pick_random "$1"
+}
+
 # Main
-# one random wallpaper per display, shared by all its spaces; the main display
+# one wallpaper of the set per display, shared by all its spaces; the main display
 # comes first and its wallpaper gives the colors
 WP=""
 ASSIGN=()
@@ -50,7 +63,7 @@ while read -r UUID W H SPACES CURRENT; do
   DIR=$(dir_for "$W" "$H")
   [ -z "$(pick_random "$DIR")" ] && DIR="$ULTRAWIDE_DIR"
   [ -z "$(pick_random "$DIR")" ] && DIR="$QHD_DIR"
-  DISPLAY_WP=$(pick_random "$DIR")
+  DISPLAY_WP=$(pick_matching "$DIR")
   echo "Setting wallpaper: $UUID ${W}x${H} $SPACES space(s) from $DIR"
   echo "  $DISPLAY_WP"
   ASSIGN+=("$UUID=$DISPLAY_WP")

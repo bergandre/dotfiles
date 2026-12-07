@@ -20,7 +20,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "s=~/.config/waybar/scripts/claude-waiting.sh; [ -x $s ] && $s hook || true"
+            "command": "s=~/.config/waybar/scripts/claude-waiting.sh; [ -x $s ] || s=~/.config/sketchybar/plugins/claude-waiting.sh; [ -x $s ] && $s hook || true"
           }
         ]
       }
@@ -30,7 +30,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "s=~/.config/waybar/scripts/claude-waiting.sh; [ -x $s ] && $s hook || true"
+            "command": "s=~/.config/waybar/scripts/claude-waiting.sh; [ -x $s ] || s=~/.config/sketchybar/plugins/claude-waiting.sh; [ -x $s ] && $s hook || true"
           }
         ]
       }
@@ -40,7 +40,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "s=~/.config/waybar/scripts/claude-waiting.sh; [ -x $s ] && $s hook || true"
+            "command": "s=~/.config/waybar/scripts/claude-waiting.sh; [ -x $s ] || s=~/.config/sketchybar/plugins/claude-waiting.sh; [ -x $s ] && $s hook || true"
           }
         ]
       }
@@ -50,7 +50,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "s=~/.config/waybar/scripts/claude-waiting.sh; [ -x $s ] && $s hook || true"
+            "command": "s=~/.config/waybar/scripts/claude-waiting.sh; [ -x $s ] || s=~/.config/sketchybar/plugins/claude-waiting.sh; [ -x $s ] && $s hook || true"
           }
         ]
       }
@@ -60,7 +60,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "s=~/.config/waybar/scripts/claude-waiting.sh; [ -x $s ] && $s hook || true"
+            "command": "s=~/.config/waybar/scripts/claude-waiting.sh; [ -x $s ] || s=~/.config/sketchybar/plugins/claude-waiting.sh; [ -x $s ] && $s hook || true"
           }
         ]
       }

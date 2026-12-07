@@ -79,6 +79,7 @@ if [ "$BAR_MODE" = minimal ]; then
   source "$ITEM_DIR/idle.sh"
   source "$ITEM_DIR/front_app.sh"
   source "$ITEM_DIR/spaces.sh"
+  source "$ITEM_DIR/claude.sh"
 
   # Right (added right to left): all of it fits right of the notch
   source "$ITEM_DIR/clock.sh"
@@ -93,6 +94,7 @@ elif [ "$BAR_MODE" = portrait ]; then
 
   # Center
   source "$ITEM_DIR/spaces.sh"
+  source "$ITEM_DIR/claude.sh"
 
   # Right (added right to left)
   source "$ITEM_DIR/clock.sh"
@@ -109,6 +111,7 @@ else
 
   # Center
   source "$ITEM_DIR/spaces.sh"
+  source "$ITEM_DIR/claude.sh"
 
   # Right (added right to left)
   source "$ITEM_DIR/clock.sh"

@@ -1,0 +1,32 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "claude-waiting-userpromptsubmit",
+      "description": "sketchybar: spaces where a session waits for me",
+      "trigger": "UserPromptSubmit",
+      "action": {
+        "type": "command",
+        "command": "s=~/.config/sketchybar/plugins/claude-waiting.sh; [ -x $s ] && $s hook || true"
+      }
+    },
+    {
+      "name": "claude-waiting-stop",
+      "description": "sketchybar: spaces where a session waits for me",
+      "trigger": "Stop",
+      "action": {
+        "type": "command",
+        "command": "s=~/.config/sketchybar/plugins/claude-waiting.sh; [ -x $s ] && $s hook || true"
+      }
+    },
+    {
+      "name": "claude-waiting-sessionend",
+      "description": "sketchybar: spaces where a session waits for me",
+      "trigger": "SessionEnd",
+      "action": {
+        "type": "command",
+        "command": "s=~/.config/sketchybar/plugins/claude-waiting.sh; [ -x $s ] && $s hook || true"
+      }
+    }
+  ]
+}

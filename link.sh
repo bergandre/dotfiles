@@ -48,6 +48,8 @@ if [ "$OS" = Darwin ]; then
   link mac_stuff/.skhdrc "$HOME/.skhdrc"
   link mac_stuff/.yabairc "$HOME/.yabairc"
   link hammerspoon "$HOME/.hammerspoon"
+  link ../qutebrowser "$HOME/.qutebrowser"
+  link kiro/hooks/claude-waiting.json "$HOME/.kiro/hooks/claude-waiting.json"
   link mac_stuff/com.user.random-wallpaper.plist "$HOME/Library/LaunchAgents/com.user.random-wallpaper.plist"
   echo
   echo "# wallpaper every 4h, run once:"

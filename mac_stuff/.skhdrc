@@ -162,6 +162,9 @@ hyper - end : $HOME/repositories/dotfiles/mac_stuff/audio-out.sh speakers
 # # --- Bar ---
 hyper - o : sketchybar --bar hidden=toggle
 
+# # --- Demo mode: black wallpapers for meetings, again to bring them back ---
+hyper - d : $HOME/repositories/dotfiles/mac_stuff/demo-wallpaper.sh
+
 # # --- Magic scratchpad (Hyprland's SUPER+S; cmd+s stays save here) ---
 hyper - s : $HOME/repositories/dotfiles/mac_stuff/magic.sh
 hyper - r : $HOME/repositories/dotfiles/mac_stuff/magic.sh recover

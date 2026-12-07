@@ -41,12 +41,6 @@ set_wallpaper() {
   "$PYTHON_VENV" "$SCRIPT_DIR/set-wallpaper-all-spaces.py" "$@"
 }
 
-# Demo mode (demo-wallpaper.sh): black everywhere, also on a screen that just came, and no new set
-if [ -e "$HOME/.cache/demo-wallpaper" ]; then
-  set_wallpaper "/System/Library/Desktop Pictures/Solid Colors/Black.png"
-  exit
-fi
-
 # Wallpapers that share their main colors (ultrawide, ultrawide, portrait, 4k),
 # picked around one random wallpaper by the linux script
 SET=$(mktemp)
@@ -83,9 +77,6 @@ if [ -z "$WP" ]; then
 fi
 
 set_wallpaper "${ASSIGN[@]}"
-# kept for demo-wallpaper.sh, which brings this set back after a meeting
-mkdir -p "$HOME/.cache"
-printf '%s\n' "${ASSIGN[@]}" > "$HOME/.cache/random-wallpaper-set"
 
 # Generate terminal colors with matugen
 SCHEME="scheme-tonal-spot"

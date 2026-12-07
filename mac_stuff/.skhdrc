@@ -162,8 +162,8 @@ hyper - end : $HOME/repositories/dotfiles/mac_stuff/audio-out.sh speakers
 # # --- Bar ---
 hyper - o : sketchybar --bar hidden=toggle
 
-# # --- Demo mode: black wallpapers for meetings, again to bring them back ---
-hyper - d : $HOME/repositories/dotfiles/mac_stuff/demo-wallpaper.sh
+# # --- Duwnila mode: black over the wallpapers for meetings, again to bring them back (hammerspoon/duwnila.lua) ---
+hyper - d : /opt/homebrew/bin/hs -q -c 'duwnila.toggle()'
 
 # # --- Magic scratchpad (Hyprland's SUPER+S; cmd+s stays save here) ---
 hyper - s : $HOME/repositories/dotfiles/mac_stuff/magic.sh

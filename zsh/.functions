@@ -31,6 +31,19 @@ note() {
   fi
 }
 
+# idle override from the terminal, the same switch as the bar icon: ac on / ac off, no arg flips it
+ac() {
+  local on script=~/.config/sketchybar/plugins/idle.sh
+  if (( $+commands[systemctl] )); then
+    script=~/.config/waybar/scripts/idle-toggle.sh
+    systemctl --user is-active -q hypridle || on=1
+  else
+    kill -0 "$(cat /tmp/sketchybar-idle.pid 2>/dev/null)" 2>/dev/null && on=1
+  fi
+  [[ $1 == on && -n $on || $1 == off && -z $on ]] || { $script toggle; [[ -n $on ]] && on= || on=1 }
+  [[ -n $on ]] && echo "idle override on" || echo "idle override off"
+}
+
 bg() {
   "$@" >/dev/null 2>&1 & disown
 }

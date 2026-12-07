@@ -32,6 +32,8 @@ Content is mostly shell scripts and config files — no build, no tests.
 - `browser-app-shortcuts/` — script launching chromium instances as app windows
   with separate profiles.
 - `claude/` — Claude Code global config mirrored into the repo.
+- `kiro/` — global Kiro CLI hooks (the mac, linked into `~/.kiro/hooks`); the rest of
+  `~/.kiro` is work config and stays out of this repo.
 
 ## Conventions
 

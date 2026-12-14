@@ -1,0 +1,12 @@
+{
+  "$schema": "https://anthropic.com/claude-code/plugin.schema.json",
+  "name": "obsidian",
+  "version": "0.1.0",
+  "description": "Helpers for the user's Obsidian vaults",
+  "author": {
+    "name": "bergandre"
+  },
+  "skills": [
+    "./skills/"
+  ]
+}

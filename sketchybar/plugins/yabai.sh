@@ -39,10 +39,12 @@ window_state() {
 }
 
 windows_on_spaces () {
+  source "$HOME/.config/sketchybar/plugins/icon_map.sh" # gives __icon_map
   CURRENT_SPACES="$(yabai -m query --displays | jq -r '.[].spaces | @sh')"
 
   # only the spaces with windows on them (and the ones in view); on the laptop screen at most 3 app icons each
   narrow=" $(cat "${TMPDIR:-/tmp}/sketchybar-bar-mode.spaces" 2>/dev/null) "
+  windows=$(yabai -m query --windows)
   used=" $(yabai -m query --spaces | jq -r '.[] | select((.windows | length) > 0 or ."is-visible") | .index' | tr '\n' ' ')"
 
   args=()
@@ -57,11 +59,16 @@ windows_on_spaces () {
         *) args+=(--set space.$space drawing=off); continue ;;
       esac
       icon_strip=" "
-      apps=$(yabai -m query --windows --space $space | jq -r ".[].app")
+      # a Ghostty window running claude or kiro (title of its focused split) gets that app's icon
+      apps=$(jq -r --argjson s $space '.[] | select(.space == $s)
+        | if .app == "Ghostty" and (.title | test("Claude Code")) then "Claude"
+          elif .app == "Ghostty" and (.title | test("kiro"; "i")) then "Kiro"
+          else .app end' <<< "$windows")
       [ -n "$on_laptop" ] && apps=$(head -n 3 <<< "$apps")
       if [ "$apps" != "" ]; then
         while IFS= read -r app; do
-          icon_strip+=" $($HOME/.config/sketchybar/plugins/icon_map.sh "$app")"
+          __icon_map "$app"
+          icon_strip+=" $icon_result"
         done <<< "$apps"
       fi
       # the laptop's spaces are packed: no spaces around the icons
@@ -71,6 +78,17 @@ windows_on_spaces () {
   done <<< "$CURRENT_SPACES"
 
   sketchybar -m "${args[@]}"
+}
+
+# a title changed (claude's spinner does that twice a second): redraw the space icons only when
+# the ghostty windows running claude or kiro are not the same ones as last time
+title_change() {
+  cache="${TMPDIR:-/tmp}/sketchybar-ai-windows"
+  now=$(yabai -m query --windows | jq -c '[.[] | select(.app == "Ghostty")
+    | select(.title | test("Claude Code|kiro"; "i")) | [.id, (.title | test("Claude Code"))]]')
+  [ "$now" = "$(cat "$cache" 2>/dev/null)" ] && return
+  echo "$now" > "$cache"
+  windows_on_spaces
 }
 
 mouse_clicked() {
@@ -86,6 +104,8 @@ case "$SENDER" in
   "window_focus") window_state 
   ;;
   "windows_on_spaces") windows_on_spaces
+  ;;
+  "title_change") title_change
   ;;
   # an empty space shows while it is in view
   "space_change") windows_on_spaces

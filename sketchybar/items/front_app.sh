@@ -31,10 +31,12 @@ window_title=(
 
 sketchybar --add event window_focus            \
            --add event windows_on_spaces       \
+           --add event title_change            \
            --add item yabai left               \
            --set yabai "${yabai[@]}"           \
            --subscribe yabai window_focus      \
                              windows_on_spaces \
+                             title_change      \
                              space_change      \
                              mouse.clicked     \
                                                \
@@ -44,7 +46,7 @@ sketchybar --add event window_focus            \
                                                \
            --add item window_title left        \
            --set window_title "${window_title[@]}" \
-           --subscribe window_title window_focus front_app_switched \
+           --subscribe window_title window_focus title_change front_app_switched \
                                                \
            --add bracket left2 yabai front_app window_title \
            --set left2 "${pill[@]}"

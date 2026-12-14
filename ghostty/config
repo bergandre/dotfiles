@@ -30,3 +30,8 @@ keybind = ctrl+page_down=goto_split:next
 keybind = ctrl+shift+o=new_split:right
 keybind = ctrl+shift+e=new_split:down
 keybind = ctrl+enter=unbind
+# scrollback, linux defaults on both (mac default is cmd+)
+keybind = shift+page_up=scroll_page_up
+keybind = shift+page_down=scroll_page_down
+keybind = shift+home=scroll_to_top
+keybind = shift+end=scroll_to_bottom

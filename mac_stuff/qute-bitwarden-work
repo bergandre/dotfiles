@@ -1,0 +1,9 @@
+#!/bin/bash
+# qute-bitwarden on the work vault, the local Vaultwarden (https://localhost:8222, Rancher Desktop)
+# same paths as _bw_work in zsh/.functions: its own bw config dir, the self-signed cert for node,
+# and its own session key, so the personal vault stays unlocked next to it
+
+export BITWARDENCLI_APPDATA_DIR="$HOME/Library/Application Support/Bitwarden CLI-work"
+export NODE_EXTRA_CA_CERTS="$HOME/.local/share/vaultwarden/tls/cert.pem"
+export BW_KEY_NAME=bw_session_work
+exec "$(dirname "$0")/qute-bitwarden" "$@"

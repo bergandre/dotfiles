@@ -110,23 +110,35 @@ pickwp() {
 }
 
 # unlock Bitwarden for this shell, asking for the master password only when needed
+# _bw_unlock [key name]: the work vault keeps its session under its own name
 _bw_unlock() {
     # the session key lives in the kernel keyring, shared with qute-bitwarden, until logout
     # (the mac has a keyctl stand-in on the keychain: mac_stuff/keyctl)
-    local key
-    key="$(keyctl request user bw_session 2>/dev/null)" && export BW_SESSION="$(keyctl pipe "$key")"
+    local name="${1:-bw_session}" key
+    key="$(keyctl request user "$name" 2>/dev/null)" && export BW_SESSION="$(keyctl pipe "$key")"
     if ! bw unlock --check &>/dev/null
     then
         export BW_SESSION="$(bw unlock --raw)"
         [[ -n "$BW_SESSION" ]] || return
-        keyctl padd user bw_session @u <<< "$BW_SESSION" >/dev/null
+        keyctl padd user "$name" @u <<< "$BW_SESSION" >/dev/null
     fi
 }
 
-# save a new Bitwarden login: bwadd <name> [username], the password is asked for
+# -w in bwadd/bwp: the work vault, the local Vaultwarden on the mac (see mac_stuff/qute-bitwarden-work)
+# bw keeps one server per config dir, and node does not read the keychain, so it gets the self-signed cert.
+# The callers make these local, so the shell's own bw and BW_SESSION stay on the personal vault.
+_bw_work() {
+    BITWARDENCLI_APPDATA_DIR="$HOME/Library/Application Support/Bitwarden CLI-work"
+    NODE_EXTRA_CA_CERTS="$HOME/.local/share/vaultwarden/tls/cert.pem"
+    bw_key=bw_session_work
+}
+
+# save a new Bitwarden login: bwadd [-w] <name> [username], the password is asked for
 bwadd() {
-    [[ -n "$1" ]] || { echo "usage: bwadd <name> [username]"; return 1 }
-    _bw_unlock || return
+    local bw_key=bw_session
+    [[ $1 == -w ]] && { shift; local -x BITWARDENCLI_APPDATA_DIR NODE_EXTRA_CA_CERTS BW_SESSION; _bw_work }
+    [[ -n "$1" ]] || { echo "usage: bwadd [-w] <name> [username]"; return 1 }
+    _bw_unlock $bw_key || return
     local pw
     # -s: typed hidden, and the password never lands in the shell history
     read -s "pw?Password: "
@@ -139,9 +151,11 @@ bwadd() {
         | bw encode | bw create item >/dev/null && echo "saved '$1'"
 }
 
-# pick a Bitwarden login with fzf and put its password on the clipboard
+# pick a Bitwarden login with fzf and put its password on the clipboard: bwp [-w]
 bwp() {
-    _bw_unlock || return
+    local bw_key=bw_session
+    [[ $1 == -w ]] && { shift; local -x BITWARDENCLI_APPDATA_DIR NODE_EXTRA_CA_CERTS BW_SESSION; _bw_work }
+    _bw_unlock $bw_key || return
     # fetch before fzf starts, so bw can never prompt while fzf owns the terminal
     local items
     items="$(bw list items --nointeraction)" || return
@@ -150,6 +164,14 @@ bwp() {
     local copy=wl-copy
     (( $+commands[wl-copy] )) || copy=pbcopy
     [[ -n "$id" ]] && bw get password "$id" | $copy
+}
+
+# bw on the work vault: bww list items, plain bw stays on the personal one
+bww() {
+    local bw_key
+    local -x BITWARDENCLI_APPDATA_DIR NODE_EXTRA_CA_CERTS BW_SESSION
+    _bw_work
+    _bw_unlock $bw_key && bw "$@"
 }
 
 # tab after `claude --resume`: sessions of the current folder, newest first, titles as descriptions

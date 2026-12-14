@@ -40,6 +40,10 @@ import sys
 import json
 import tldextract
 
+# dotfiles: changed from upstream, the keyctl key name the session lives under,
+# so qute-bitwarden-work can keep the work vault apart (default as upstream)
+KEY_NAME = os.environ.get('BW_KEY_NAME', 'bw_session')
+
 argument_parser = argparse.ArgumentParser(
     description=__doc__,
     usage=USAGE,
@@ -104,11 +108,11 @@ def ask_password(password_prompt_invocation):
 
 def get_session_key(auto_lock, password_prompt_invocation):
     if auto_lock == 0:
-        subprocess.call(['keyctl', 'purge', 'user', 'bw_session'])
+        subprocess.call(['keyctl', 'purge', 'user', KEY_NAME])
         return ask_password(password_prompt_invocation)
     else:
         process = subprocess.run(
-            ['keyctl', 'request', 'user', 'bw_session'],
+            ['keyctl', 'request', 'user', KEY_NAME],
             text=True,
             stdout=subprocess.PIPE,
         )
@@ -118,7 +122,7 @@ def get_session_key(auto_lock, password_prompt_invocation):
             if not session:
                 raise Exception('Could not unlock vault')
             key_id = subprocess.check_output(
-                ['keyctl', 'add', 'user', 'bw_session', session, '@u'],
+                ['keyctl', 'add', 'user', KEY_NAME, session, '@u'],
                 text=True,
             ).strip()
 
@@ -257,7 +261,7 @@ def main(arguments):
 
     username = selection['login']['username']
     password = selection['login']['password']
-    totp = selection['login']['totp']
+    totp = selection['login'].get('totp')  # dotfiles: Vaultwarden leaves the key out when there is none
 
     if arguments.username_only:
         fake_key_raw(username)

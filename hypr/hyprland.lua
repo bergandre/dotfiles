@@ -69,7 +69,7 @@ hl.config({
 	general = {
 		gaps_in = 5,
 		gaps_out = { top = 6, right = 8, bottom = 8, left = 8 },
-		border_size = 2,
+		border_size = 3,
 		layout = "dwindle",
 		-- Caution
 		allow_tearing = false,

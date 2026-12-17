@@ -1,4 +1,9 @@
 # wl-kbptr config, only what differs from the defaults
+# hyprland applies the output transform itself, so clicks on the rotated
+# side monitor land mirrored without this (needs PR #114, not in 0.4.1)
+[general]
+transform_pointer=false
+
 # hints (SUPER + G): capped letter size, home + top row labels
 [mode_floating]
 label_font_size=14 50% 18

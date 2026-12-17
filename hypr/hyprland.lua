@@ -759,6 +759,12 @@ hl.bind(
 	mainMod .. " + " .. "G",
 	hl.dsp.exec_cmd("pkill wl-kbptr || wl-kbptr -o modes=floating,click -o mode_floating.source=detect")
 )
+hl.bind(
+	mainMod .. " + " .. "ALT" .. " + " .. "G",
+	hl.dsp.exec_cmd(
+		"pkill wl-kbptr || wl-kbptr -o modes=floating,click -o mode_floating.source=detect -o mode_click.button=right"
+	)
+)
 hl.bind(mainMod .. " + " .. "SHIFT" .. " + " .. "G", hl.dsp.exec_cmd("pkill wl-kbptr || wl-kbptr"))
 hl.bind(mainMod .. " + " .. "Escape", hl.dsp.exec_cmd("pkill wl-kbptr"))
 

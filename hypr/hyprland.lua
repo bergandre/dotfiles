@@ -835,13 +835,13 @@ hl.bind(hyper .. " + " .. "B", hl.dsp.exec_cmd("~/.config/waybar/scripts/spotify
 
 -- youtube (firefox)
 
-hl.bind(hyper .. " + " .. "K", hl.dsp.exec_cmd("~/.config/waybar/scripts/media-toast.sh firefox play-pause"))
-hl.bind(hyper .. " + " .. "N", hl.dsp.exec_cmd("~/.config/waybar/scripts/media-toast.sh firefox next"))
-hl.bind(hyper .. " + " .. "P", hl.dsp.exec_cmd("~/.config/waybar/scripts/media-toast.sh firefox previous"))
-hl.bind(hyper .. " + " .. "l", hl.dsp.exec_cmd("~/.config/waybar/scripts/media-toast.sh firefox position 5-"))
-hl.bind(hyper .. " + " .. "SEMICOLON", hl.dsp.exec_cmd("~/.config/waybar/scripts/media-toast.sh firefox position 5+"))
-hl.bind(hyper .. " + " .. "j", hl.dsp.exec_cmd("~/.config/waybar/scripts/media-toast.sh firefox volume .1-"))
-hl.bind(hyper .. " + " .. "i", hl.dsp.exec_cmd("~/.config/waybar/scripts/media-toast.sh firefox volume .1+"))
+hl.bind(hyper .. " + " .. "K", hl.dsp.exec_cmd("~/.config/waybar/scripts/media-toast.sh chromium play-pause"))
+hl.bind(hyper .. " + " .. "N", hl.dsp.exec_cmd("~/.config/waybar/scripts/media-toast.sh chromium next"))
+hl.bind(hyper .. " + " .. "P", hl.dsp.exec_cmd("~/.config/waybar/scripts/media-toast.sh chromium previous"))
+hl.bind(hyper .. " + " .. "l", hl.dsp.exec_cmd("~/.config/waybar/scripts/media-toast.sh chromium position 5-"))
+hl.bind(hyper .. " + " .. "SEMICOLON", hl.dsp.exec_cmd("~/.config/waybar/scripts/media-toast.sh chromium position 5+"))
+hl.bind(hyper .. " + " .. "j", hl.dsp.exec_cmd("~/.config/waybar/scripts/media-toast.sh chromium volume .1-"))
+hl.bind(hyper .. " + " .. "i", hl.dsp.exec_cmd("~/.config/waybar/scripts/media-toast.sh chromium volume .1+"))
 
 -- smart lights (lights.sh): F1-F3 all of them, F9-F12 one each (F6-F8 are wow.lua's; F9/F10 also go to wow while one is open)
 hl.bind(hyper .. " + " .. "F1", hl.dsp.exec_cmd("~/.local/bin/lights.sh follow"))

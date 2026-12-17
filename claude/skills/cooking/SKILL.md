@@ -124,6 +124,7 @@ saying **when** it goes in. Reference: `Пельмени LAGE.md`.
   - `pan.svg` - на сковороду
   - `mix.svg` - в соус / смешать в миске
   - `wrap.svg` - в сборку как есть (врапы, сэндвичи), без готовки
+  - `knife.svg` - нарезать в салатник/миску, без готовки (салаты)
 - Spoon measures - the icon complements the words, never replaces them; put it
   between the number and the unit: `Соль — 1 ![[tsp.svg|18]] ч. ложка на 1 л воды`,
   `Масло — 2 ![[tbsp.svg|18]] ст. ложки`. The text already names them, so spoons

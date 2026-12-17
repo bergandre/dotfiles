@@ -155,6 +155,9 @@ hyper - 1 : $HOME/repositories/dotfiles/mac_stuff/media-toast.sh now position 5-
 hyper - 2 : $HOME/repositories/dotfiles/mac_stuff/media-toast.sh now position 5+
 hyper - 3 : osascript -e 'set volume output volume ((output volume of (get volume settings)) - 10)'
 hyper - 4 : osascript -e 'set volume output volume ((output volume of (get volume settings)) + 10)'
+# system volume in 1% steps, like Hyprland's SHIFT+CTRL+up/down
+shift + ctrl - up : osascript -e 'set volume output volume ((output volume of (get volume settings)) + 1)'
+shift + ctrl - down : osascript -e 'set volume output volume ((output volume of (get volume settings)) - 1)'
 
 # # --- Audio output (toast through hammerspoon) ---
 hyper - delete : $HOME/repositories/dotfiles/mac_stuff/audio-out.sh arctis

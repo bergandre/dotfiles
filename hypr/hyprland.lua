@@ -861,6 +861,8 @@ hl.bind(hyper .. " + " .. "O", hl.dsp.exec_cmd("pkill -SIGUSR1 waybar"))
 
 hl.bind("XF86AudioRaiseVolume", hl.dsp.exec_cmd("~/.config/waybar/scripts/volume-toast.sh 1%+"), { repeating = true })
 hl.bind("XF86AudioLowerVolume", hl.dsp.exec_cmd("~/.config/waybar/scripts/volume-toast.sh 1%-"), { repeating = true })
+hl.bind("CTRL + SHIFT + up", hl.dsp.exec_cmd("~/.config/waybar/scripts/volume-toast.sh 1%+"), { repeating = true })
+hl.bind("CTRL + SHIFT + down", hl.dsp.exec_cmd("~/.config/waybar/scripts/volume-toast.sh 1%-"), { repeating = true })
 
 -- WoW: hyper + keys -> WoW on the top monitor (naga side grid + rshift/rctrl via keyd/naga.conf)
 dofile(os.getenv("HOME") .. "/.config/hypr/wow.lua")(hyper, top_monitor)

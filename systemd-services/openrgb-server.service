@@ -1,0 +1,11 @@
+[Unit]
+Description=OpenRGB server: detects the RGB hardware once, rgb-sync.sh talks to it
+# a fresh detection on every rgb-sync run reset one Kingston RAM stick to red
+# listens on 127.0.0.1:6742 only (the default)
+
+[Service]
+ExecStart=/usr/bin/openrgb --server
+Restart=on-failure
+
+[Install]
+WantedBy=default.target

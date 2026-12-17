@@ -32,11 +32,12 @@ post_hook = "makoctl reload"
 input_path = "~/.config/matugen/templates/thunderbird.css"
 output_path = "~/repositories/dotfiles/thunderbird/chrome/userChrome.css"
 
-# RAM, fans, GPU, keyboard, mouse, soundbar; in background, openrgb takes a few seconds
-[templates.openrgb]
+# smart lights and the PC LEDs (lights.sh calls rgb-sync.sh first, so a slow bulb never holds
+# up the PC); only in follow mode, normie and scenes ignore the wallpaper
+[templates.lights]
 input_path = "~/.config/matugen/templates/openrgb-color"
-output_path = "~/.cache/matugen/openrgb-color"
-post_hook = "systemd-run --user --collect ~/.local/bin/rgb-sync.sh"
+output_path = "~/.cache/matugen/lights-color"
+post_hook = "systemd-run --user --collect ~/.local/bin/lights.sh color"
 
 # pure ANSI colors blended towards the wallpaper's hue
 [config.custom_colors.red]

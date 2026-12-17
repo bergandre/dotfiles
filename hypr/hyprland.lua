@@ -828,6 +828,17 @@ hl.bind(hyper .. " + " .. "SEMICOLON", hl.dsp.exec_cmd("~/.config/waybar/scripts
 hl.bind(hyper .. " + " .. "j", hl.dsp.exec_cmd("~/.config/waybar/scripts/media-toast.sh firefox volume .1-"))
 hl.bind(hyper .. " + " .. "i", hl.dsp.exec_cmd("~/.config/waybar/scripts/media-toast.sh firefox volume .1+"))
 
+-- smart lights (lights.sh): F1-F3 all of them, F9-F12 one each (F6-F8 are wow.lua's; F9/F10 also go to wow while one is open)
+hl.bind(hyper .. " + " .. "F1", hl.dsp.exec_cmd("~/.local/bin/lights.sh follow"))
+hl.bind(hyper .. " + " .. "F2", hl.dsp.exec_cmd("~/.local/bin/lights.sh normie"))
+hl.bind(hyper .. " + " .. "F3", hl.dsp.exec_cmd("~/.local/bin/lights.sh item all --toggle"))
+-- next light scene (lights.sh: SCENES)
+hl.bind(hyper .. " + " .. "F4", hl.dsp.exec_cmd("~/.local/bin/lights.sh scene"))
+hl.bind(hyper .. " + " .. "F9", hl.dsp.exec_cmd("~/.local/bin/lights.sh item strip --toggle"))
+hl.bind(hyper .. " + " .. "F10", hl.dsp.exec_cmd("~/.local/bin/lights.sh item living-small --toggle"))
+hl.bind(hyper .. " + " .. "F11", hl.dsp.exec_cmd("~/.local/bin/lights.sh item living-large --toggle"))
+hl.bind(hyper .. " + " .. "F12", hl.dsp.exec_cmd("~/.local/bin/lights.sh item bedroom --toggle"))
+
 -- waybar sits on the overlay layer (above fullscreen games): hyper + O shows/hides it
 hl.bind(hyper .. " + " .. "O", hl.dsp.exec_cmd("pkill -SIGUSR1 waybar"))
 

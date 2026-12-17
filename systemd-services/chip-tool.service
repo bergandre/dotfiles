@@ -1,0 +1,13 @@
+[Unit]
+Description=chip-tool Matter controller, kept running so lights.sh is instant
+# listens on every interface: etc/systemd/system/chip-tool-firewall.service keeps it local
+
+[Service]
+# keeps secure sessions to the lights open; one-shot chip-tool calls take ~2.5 s each
+ExecStart=/usr/bin/chip-tool interactive server --storage-directory %h/.local/share/chip-tool
+# chip-tool logs every packet
+StandardOutput=null
+Restart=on-failure
+
+[Install]
+WantedBy=default.target

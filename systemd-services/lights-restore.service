@@ -1,0 +1,12 @@
+[Unit]
+Description=PC LEDs back to the lights mode at boot (RAM off, case and fans in the mode's color)
+Wants=openrgb-server.service
+After=openrgb-server.service
+
+[Service]
+Type=oneshot
+# rgb-sync.sh waits for the server to finish detecting (~25 s)
+ExecStart=%h/.local/bin/lights.sh restore
+
+[Install]
+WantedBy=default.target

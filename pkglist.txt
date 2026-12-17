@@ -24,6 +24,8 @@ bspwm
 btop
 calf
 calibre
+chip-tool
+websocat
 chromium
 cliphist
 cozy-audiobooks

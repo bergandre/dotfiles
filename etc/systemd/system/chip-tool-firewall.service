@@ -1,0 +1,16 @@
+# chip-tool's websocket server (lights.sh) listens on every interface and can run any
+# Matter command, pairing included: drop port 9002 unless it comes from this machine.
+# Own table, so it never touches docker's or libvirt's rules.
+[Unit]
+Description=Keep the chip-tool websocket local
+Wants=network-pre.target
+Before=network-pre.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/bin/nft 'add table inet chip_tool; add chain inet chip_tool input { type filter hook input priority filter; policy accept; }; add rule inet chip_tool input iif != lo tcp dport 9002 drop'
+ExecStop=/usr/bin/nft delete table inet chip_tool
+
+[Install]
+WantedBy=multi-user.target

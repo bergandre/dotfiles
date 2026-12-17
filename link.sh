@@ -87,6 +87,7 @@ link user_scripts/random-wallpaper.sh "$HOME/.local/bin/random-wallpaper.sh"
 link user_scripts/wallpaper-match.py "$HOME/.local/bin/wallpaper-match.py"
 link user_scripts/audio-out.sh "$HOME/.local/bin/audio-out.sh"
 link user_scripts/rgb-sync.sh "$HOME/.local/bin/rgb-sync.sh"
+link user_scripts/lights.sh "$HOME/.local/bin/lights.sh"
 
 ## fonts
 link waybar/fonts/waybar-icons.otf "$HOME/.local/share/fonts/waybar-icons.otf"
@@ -103,6 +104,12 @@ SYSTEMD_USER="$HOME/.config/systemd/user"
 link systemd-services/random-wallpaper.service "$SYSTEMD_USER/random-wallpaper.service"
 link systemd-services/random-wallpaper.timer "$SYSTEMD_USER/random-wallpaper.timer"
 link systemd-services/random-wallpaper.timer "$SYSTEMD_USER/graphical-session.target.wants/random-wallpaper.timer"
+link systemd-services/chip-tool.service "$SYSTEMD_USER/chip-tool.service"
+link systemd-services/chip-tool.service "$SYSTEMD_USER/default.target.wants/chip-tool.service"
+link systemd-services/openrgb-server.service "$SYSTEMD_USER/openrgb-server.service"
+link systemd-services/openrgb-server.service "$SYSTEMD_USER/default.target.wants/openrgb-server.service"
+link systemd-services/lights-restore.service "$SYSTEMD_USER/lights-restore.service"
+link systemd-services/lights-restore.service "$SYSTEMD_USER/default.target.wants/lights-restore.service"
 link systemd-services/wayland-wm@hyprland.desktop.service.d/oom.conf "$SYSTEMD_USER/wayland-wm@hyprland.desktop.service.d/oom.conf"
 systemctl --user daemon-reload 2>/dev/null
 
@@ -129,3 +136,8 @@ echo
 echo "# lact GPU fan curve (copy, lactd rewrites its config), run as root:"
 echo "sudo install -Dm644 \"$DOTFILES/lact/config.yaml\" /etc/lact/config.yaml"
 echo "sudo systemctl enable --now lactd"
+
+echo
+echo "# keep the chip-tool websocket (smart lights) off the LAN, run as root:"
+echo "sudo install -Dm644 \"$DOTFILES/etc/systemd/system/chip-tool-firewall.service\" /etc/systemd/system/chip-tool-firewall.service"
+echo "sudo systemctl enable --now chip-tool-firewall"

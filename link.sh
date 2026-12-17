@@ -115,6 +115,11 @@ systemctl --user daemon-reload 2>/dev/null
 
 ## /etc (needs root): not run here, copy-paste these
 echo
+echo "# spotify theme (colors come from matugen), run once:"
+echo "spicetify config current_theme matugen color_scheme matugen"
+echo "spicetify apply"
+
+echo
 echo "# keyd, run as root:"
 echo "sudo mkdir -p /etc/keyd"
 for CONF in "$DOTFILES"/keyd/*.conf; do

@@ -622,6 +622,15 @@ hl.window_rule({
 	workspace = "24 silent",
 })
 
+-- see-through like ghostty; spotify (xwayland) has no transparent background, so the whole window fades
+hl.window_rule({
+	name = "spotify_opacity",
+	match = {
+		class = "Spotify",
+	},
+	opacity = "0.85",
+})
+
 hl.window_rule({
 	name = "workspace_24_silent_287",
 	match = {

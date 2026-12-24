@@ -105,8 +105,40 @@ wpa() {
 }
 
 # go through the pictures in the current folder: m marks, q quits and copies the marked ones
+# .picked in the folder remembers the state and the picks, see pickwp-status
 pickwp() {
-    nsxiv -to . | xargs -rd '\n' cp -vt "$HOME/repositories/wallpapers/to-be-processed"
+    local picks=("${(@f)$(nsxiv -to .)}") old=() state=in-progress
+    picks=(${picks:t}) # :t keeps the file name only; unquoted, so an empty result disappears
+    (( $#picks )) && cp -v -- $picks "$HOME/repositories/wallpapers/to-be-processed"
+    read -q "?finished this folder? y/n " && state=done
+    echo
+    [ -f .picked ] && old=("${(@f)$(tail -n +2 .picked)}")
+    picks=($old $picks)
+    # opened by mistake: nothing picked, not finished, nothing to remember
+    [ $state = in-progress ] && (( ! $#picks )) && return
+    print -l "$state $(date +%F)" ${(u)picks} > .picked # (u) drops repeats
+}
+
+# which picture folders pickwp has been through: pickwp-status [folder]
+pickwp-status() {
+    local dir images head picked
+    for dir in "${1:-/dataHDD/Pictures}"/**/*(/N)
+    do
+        images=($dir/*.(jpg|jpeg|png|webp)(N))
+        (( $#images )) || continue
+        head="not-started" picked=0
+        if [ -f "$dir/.picked" ]
+        then
+            read -r head < "$dir/.picked"
+            picked=$(( $(wc -l < "$dir/.picked") - 1 ))
+        fi
+        printf '%-12s %-28s %4d photos %4d picked  %s\n' "${head%% *}" "${dir:t}" $#images $picked "${${head#* }#$head}"
+    done | sort
+}
+
+# live progress bar of the running wallpaper upscale
+pickwp-progress() {
+    ~/.claude/skills/wallpapers/skills/process/scripts/progress.sh
 }
 
 # unlock Bitwarden for this shell, asking for the master password only when needed

@@ -781,11 +781,11 @@ hl.bind(mainMod .. " + " .. "X", hl.dsp.exec_cmd("wl-copy --cut"))
 hl.bind(mainMod .. " + " .. "A", hl.dsp.exec_cmd("wtype -M ctrl a"))
 -- resize (SUPER + CTRL + arrows): the arrow moves the splitter that way, 0 resets
 -- tiled window in the rows layout: resize is a layout msg, the layout ignores window.resize
-local function rows_or(msg, fallback)
+local function rows_or(in_rows, fallback)
 	return function()
 		local w = hl.get_active_window()
 		local rows = w and not w.floating and w.workspace and w.workspace.tiled_layout == "lua:rows"
-		hl.dispatch(rows and hl.dsp.layout(msg) or fallback)
+		hl.dispatch(rows and in_rows or fallback)
 	end
 end
 
@@ -803,13 +803,13 @@ hl.bind(
 
 hl.bind(
 	mainMod .. " + " .. "CTRL" .. " + " .. "up",
-	rows_or("shrink", hl.dsp.window.resize({ x = 0, y = -20, relative = true })),
+	rows_or(hl.dsp.layout("shrink"), hl.dsp.window.resize({ x = 0, y = -20, relative = true })),
 	{ repeating = true }
 )
 
 hl.bind(
 	mainMod .. " + " .. "CTRL" .. " + " .. "down",
-	rows_or("grow", hl.dsp.window.resize({ x = 0, y = 20, relative = true })),
+	rows_or(hl.dsp.layout("grow"), hl.dsp.window.resize({ x = 0, y = 20, relative = true })),
 	{ repeating = true }
 )
 hl.bind(mainMod .. " + " .. "CTRL" .. " + " .. "0", hl.dsp.layout("reset"))
@@ -944,7 +944,11 @@ hl.bind(mainMod .. " + " .. "down", hl.dsp.focus({ direction = "down" }))
 
 -- move window within workspace
 
-hl.bind(mainMod .. " + " .. "SHIFT" .. " + " .. "left", hl.dsp.window.move({ direction = "left" }))
+-- a lua layout only reorders on a directional move, so left in rows goes to the left monitor explicitly
+hl.bind(
+	mainMod .. " + " .. "SHIFT" .. " + " .. "left",
+	rows_or(hl.dsp.window.move({ monitor = "l" }), hl.dsp.window.move({ direction = "left" }))
+)
 hl.bind(mainMod .. " + " .. "SHIFT" .. " + " .. "right", hl.dsp.window.move({ direction = "right" }))
 hl.bind(mainMod .. " + " .. "SHIFT" .. " + " .. "up", hl.dsp.window.move({ direction = "up" }))
 hl.bind(mainMod .. " + " .. "SHIFT" .. " + " .. "down", hl.dsp.window.move({ direction = "down" }))

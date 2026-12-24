@@ -1,8 +1,8 @@
 {
   "$schema": "https://anthropic.com/claude-code/plugin.schema.json",
   "name": "wallpapers",
-  "version": "0.1.0",
-  "description": "Wallpaper / photo collection helpers: K-pop album concept photos in original resolution",
+  "version": "0.2.0",
+  "description": "Wallpaper collection helpers: explore the styles of a topic, download K-pop concept photos, turn picked pictures into finished wallpapers",
   "author": {
     "name": "bergandre"
   },

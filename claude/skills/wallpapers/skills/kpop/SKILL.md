@@ -37,7 +37,15 @@ have, not important). Behind-the-scenes sets are extra: offer them, don't grab b
 4. A teaser gallery can include a pre-release / other-version set (the i-dle "We are" gallery begins with
    the "for (G)" concept). That is part of the same promo cycle — keep it.
 
-## 2. Extract the original-file URLs (Claude in Chrome)
+## 2. Fast way: all galleries at once (try this first)
+
+Open one kpopping page in Chrome, run [scripts/galleries.js](scripts/galleries.js) with every slug filled in, move
+`~/Downloads/kp-galleries.tsv` to the scratchpad, then `scripts/dl-galleries.sh <tsv>` (`run_in_background`), then
+section 4. Single-track teaser galleries of the same comeback go into the same folder with their own prefix
+(`revive-bangbang-T3.jpg`). A slug that search shows can be a 404: the album page (section 1) has the real
+one. Sections 2b-3 are the fallback when a count does not match.
+
+## 2b. Extract the original-file URLs one gallery at a time (Claude in Chrome)
 
 - Load the Chrome tools in one ToolSearch, `tabs_context_mcp`, then work in the session tab.
 - Cookie banner on first visit: **Advanced Settings → Reject all**.

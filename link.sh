@@ -85,6 +85,7 @@ link pipewire/pipewire-pulse.conf.d/app-routing.conf "$HOME/.config/pipewire/pip
 link user_scripts/backlog-watcher.py "$HOME/.local/bin/backlog-watcher.py"
 link user_scripts/random-wallpaper.sh "$HOME/.local/bin/random-wallpaper.sh"
 link user_scripts/wallpaper-match.py "$HOME/.local/bin/wallpaper-match.py"
+link user_scripts/led-color.py "$HOME/.local/bin/led-color.py"
 link user_scripts/audio-out.sh "$HOME/.local/bin/audio-out.sh"
 link user_scripts/rgb-sync.sh "$HOME/.local/bin/rgb-sync.sh"
 link user_scripts/lights.sh "$HOME/.local/bin/lights.sh"

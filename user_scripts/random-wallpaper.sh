@@ -52,6 +52,8 @@ do
     if awk "BEGIN { exit !($SATURATION < 0.08) }"; then
       SCHEME="scheme-monochrome"
     fi
+    # lights.sh picks the LED color from the same picture (led-color.py)
+    echo "${MON_WP[$MON]}" > "$HOME/.cache/matugen/wallpaper"
     matugen image "${MON_WP[$MON]}" -m dark --prefer saturation -t "$SCHEME"
     pkill -SIGUSR2 ghostty
     pkill -SIGUSR1 -x nvim

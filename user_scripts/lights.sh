@@ -26,13 +26,16 @@ SCENES=(
   "Green & pink|strip=$GREEN living-small=$PINK living-large=$GREEN bedroom=$PINK pc=$PINK"
 )
 
-WARM=370 # mireds, 2700K
+WARM=370 # mireds, 2700K (normie)
+COOL=153 # mireds, 6500K (black and white wallpapers)
 # the same warm white on the PC; rgb-sync.sh's LED gamma turns it into about #FFB46E
 WARM_HEX="#FFDAAE"
 MODE_FILE="${XDG_STATE_HOME:-$HOME/.local/state}/lights-mode"
 # exists while "all" is switched off, so a boot keeps the PC dark
 OFF_FILE="${XDG_STATE_HOME:-$HOME/.local/state}/lights-off"
 COLOR_FILE="$HOME/.cache/matugen/lights-color"
+# the wallpaper matugen took its colors from (random-wallpaper.sh writes it)
+WALLPAPER_FILE="$HOME/.cache/matugen/wallpaper"
 # chip-tool runs as a server (chip-tool.service) that keeps sessions to the lights open
 SERVER=ws://127.0.0.1:9002
 
@@ -61,17 +64,18 @@ is_on() { ct "$1" onoff read on-off | jq -e '.results[0].value == true' >/dev/nu
 # the sync hint makes mako replace the last lights toast instead of stacking a new one
 toast() { notify-send -a lights -t 1500 -h string:x-canonical-private-synchronous:lights "Lights" "$1"; }
 # the last two 1s: apply to a light that is off as well, without turning it on
-white() { for L in "${ORDER[@]}"; do ct "$L" colorcontrol move-to-color-temperature $WARM 5 1 1 >/dev/null; done; }
+# white [mireds]: warm unless told otherwise
+white() { for L in "${ORDER[@]}"; do ct "$L" colorcontrol move-to-color-temperature "${1:-$WARM}" 5 1 1 >/dev/null; done; }
 
 color() {
   local IN=$1 H S
   [ -f "$IN" ] && IN=$(<"$IN")
   # hue and saturation as they are in the color (HSV saturation = how far from white,
   # which is what Matter's saturation means); a pale color stays pale, but at least 25 %
-  # so it never reads as white. grey (monochrome scheme) -> warm white
+  # so it never reads as white. grey (monochrome scheme) -> cool white, like the wallpaper
   read -r H S < <(magick xc:"$IN" -colorspace HSB -format '%[fx:round(r*254)] %[fx:g]' info:)
   if awk "BEGIN { exit !($S < 0.05) }"; then
-    white
+    white $COOL
   else
     S=$(awk "BEGIN { s = $S < 0.25 ? 0.25 : $S; print int(s * 254 + 0.5) }")
     for L in "${ORDER[@]}"; do ct "$L" colorcontrol move-to-hue-and-saturation "$H" "$S" 5 1 1 >/dev/null; done
@@ -90,6 +94,12 @@ lift_strip() {
   done
 }
 
+# led: the wallpaper's color for LEDs, vivid and never the skin (led-color.py); matugen's as is
+# if that fails
+led() {
+  "$HOME/.local/bin/led-color.py" "$(<"$WALLPAPER_FILE")" "$(<"$COLOR_FILE")" 2>/dev/null || cat "$COLOR_FILE"
+}
+
 # PC LEDs before the bulbs: they are local and fast, a slow bulb must not hold them up
 pc() { "$HOME/.local/bin/rgb-sync.sh" "$1"; }
 
@@ -101,7 +111,7 @@ pc_mode() {
     normie) pc "$WARM_HEX" ;;
     scene)
       for P in ${SCENES[$N]#*|}; do [ "${P%%=*}" = pc ] && pc "#${P#*=}" && return; done ;;
-    *) pc "$COLOR_FILE" ;;
+    *) pc "$(led)" ;;
   esac
 }
 
@@ -208,7 +218,7 @@ case $1 in
     echo follow > "$MODE_FILE"
     toast "Follow wallpaper"
     [ -e "$OFF_FILE" ] || pc_mode
-    color "$COLOR_FILE"
+    color "$(led)"
     ;;
   normie)
     echo normie > "$MODE_FILE"
@@ -219,8 +229,9 @@ case $1 in
   color)
     # only in follow mode (normie and scenes ignore the wallpaper); no mode file yet = follow
     [ -s "$MODE_FILE" ] && [ "$(<"$MODE_FILE")" != follow ] && exit
-    [ -e "$OFF_FILE" ] || pc "${2:-$COLOR_FILE}"
-    color "${2:-$COLOR_FILE}"
+    C=${2:-$(led)}
+    [ -e "$OFF_FILE" ] || pc "$C"
+    color "$C"
     ;;
   restore)
     if [ -e "$OFF_FILE" ]; then pc off; else pc_mode; fi

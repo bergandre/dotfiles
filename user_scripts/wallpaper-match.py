@@ -2,7 +2,8 @@
 """Pick a set of wallpapers that share their main colors.
 
 Prints four paths, one per line: ultrawide, ultrawide, portrait, 4k.
-One random wallpaper is the seed, the others are picked from those closest to it.
+One random ultrawide is the seed, the others are picked from those closest to it.
+Recently shown wallpapers are skipped.
 """
 
 import json
@@ -24,6 +25,9 @@ POOLS = {
 SKIP_DIRS = {"archive", "gaming"}
 EXTENSIONS = {".jpg", ".jpeg", ".png", ".webp"}
 CACHE = Path(os.environ.get("XDG_CACHE_HOME", Path.home() / ".cache")) / "wallpaper-palettes.json"
+HISTORY = CACHE.with_name("wallpaper-history.json")
+# a wallpaper rests until this share of its folder has been shown after it
+REST = 1 / 3
 PALETTE_SIZE = 6
 # a match is drawn from this many closest wallpapers, so one seed does not always give the same set
 CHOICES = 3
@@ -111,9 +115,35 @@ def load_palettes(paths):
     return palettes
 
 
+def load_history():
+    """Shown wallpapers per slot, oldest first."""
+    try:
+        return json.loads(HISTORY.read_text())
+    except (OSError, ValueError):
+        return {}
+
+
+def rested(pools, history):
+    """The pools without the wallpapers shown recently."""
+    result = {}
+    for slot, paths in pools.items():
+        recent = set(history.get(slot, [])[-int(len(paths) * REST) :])
+        fresh = [path for path in paths if str(path) not in recent]
+        result[slot] = fresh if len(fresh) >= POOLS[slot][1] else paths
+    return result
+
+
+def pick_seed(paths):
+    """Album (folder) first, then a wallpaper in it, so big albums do not win by size."""
+    albums = {}
+    for path in paths:
+        albums.setdefault(path.parent, []).append(path)
+    return random.choice(random.choice(list(albums.values())))
+
+
 def pick_set(pools, palettes):
     """A wallpaper list per slot; every wallpaper is close to all the ones picked before it."""
-    seed = random.choice(list(palettes))
+    seed = pick_seed(pools["ultrawide"])
     chosen = [seed]
     result = {}
     # the seed's own folder goes first, the others are matched against what it gave
@@ -141,7 +171,12 @@ def main():
         if len(paths) < POOLS[slot][1]:
             sys.exit(f"not enough wallpapers in {POOLS[slot][0]}")
     palettes = load_palettes([path for paths in pools.values() for path in paths])
-    result = pick_set(pools, palettes)
+    history = load_history()
+    result = pick_set(rested(pools, history), palettes)
+    for slot in POOLS:
+        shown = history.get(slot, []) + [str(path) for path in result[slot]]
+        history[slot] = shown[-len(pools[slot]) :]
+    HISTORY.write_text(json.dumps(history))
     for slot in POOLS:
         for path in result[slot]:
             print(path)

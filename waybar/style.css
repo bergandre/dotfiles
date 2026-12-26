@@ -21,7 +21,7 @@ window#waybar > box {
   background-color: alpha(@background, 0.7);
 }
 
-#left1, #left2, #left3, #left4, #left6, #right1, #right2, #right3, #right4, #right5, #right6 {
+#left1, #left2, #left3, #left4, #left6, #right1, #right2, #right3, #right4, #right5, #right6, #right7 {
   background-color: alpha(@foreground, 0.1);
   margin: 4px 2px;
   padding: 0px 4px; 
@@ -33,7 +33,7 @@ margin-left: 4px;
   border-radius: 10px 4px 4px 10px;
 }
 
-#left2, #left3, #left4, #left6, #right2, #right3, #right4, #right5, #right6 {
+#left2, #left3, #left4, #left6, #right2, #right3, #right4, #right5, #right6, #right7 {
  border-radius: 4px;
   padding: 0px 4px; 
 }
@@ -161,6 +161,23 @@ tooltip {
 }
 
 #custom-countdown.soon {
+  color: @warning;
+}
+
+/* fixed hues: matugen's error and warning are too close to tell apart */
+#custom-pomotui.running {
+  color: #f7606a;
+}
+
+#custom-pomotui.paused {
+  color: #ff9e3b;
+}
+
+#custom-pomotui.running.ending {
+  color: #7bd88f;
+}
+
+#custom-pomotui.overtime {
   color: @warning;
 }
 

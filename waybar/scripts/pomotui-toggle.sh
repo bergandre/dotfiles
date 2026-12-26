@@ -11,7 +11,7 @@ case "$state" in
   running) "$pomotui" pause ;;
   paused) "$pomotui" resume ;;
   # A finished round waits for review; that needs the TUI.
-  pending) foot ~/.local/bin/pomotui-tui & ;;
+  pending) ghostty -e ~/.local/bin/pomotui-tui & ;;
   *)
     # next_kind is snake_case (short_break), the CLI wants kebab-case (short-break)
     next=$(jq -r '.snapshot.next_kind' <<<"$snapshot" | tr _ -)

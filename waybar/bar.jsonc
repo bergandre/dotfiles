@@ -36,7 +36,13 @@
     "hyprland/workspaces",
     "custom/claude"
   ],
-  "modules-right": ["group/right2", "group/right3", "group/right4", "group/right5", "group/right6", "group/right1"],
+  "modules-right": ["group/right7", "group/right2", "group/right3", "group/right4", "group/right5", "group/right6", "group/right1"],
+
+  // pomodoro timer: main monitors only
+  "group/right7": {
+    "orientation": "inherit",
+    "modules": ["custom/pomotui"]
+  },
 
   // system stats: main monitors only (DP-1 overrides modules-right)
   "group/right2": {
@@ -466,13 +472,13 @@
     "on-click-middle": "foot nvim ~/.config/waybar/events.local"
   },
   "custom/pomotui": {
-    "exec": "~/.local/bin/pomotui waybar",
+    "exec": "~/.config/waybar/scripts/pomotui.sh",
     "interval": 1,
     "return-type": "json",
     "tooltip": true,
     "on-click": "~/.config/waybar/scripts/pomotui-toggle.sh",
     "on-click-middle": "~/.local/bin/pomotui stop",
-    "on-click-right": "foot ~/.local/bin/pomotui-tui"
+    "on-click-right": "ghostty -e ~/.local/bin/pomotui-tui"
   },
   "tray": {
     "icon-size": 17,

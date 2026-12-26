@@ -1,5 +1,5 @@
 DOTFILES="${DOTFILES:-$HOME/repositories/dotfiles}"
-export PATH="$HOME/.local/bin:$HOME/.pyenv/bin:$PATH"
+export PATH="$HOME/.local/bin:$HOME/.cargo/bin:$HOME/.pyenv/bin:$PATH"
 
 [[ -f "$DOTFILES/zsh/.work_variables" ]] && source "$DOTFILES/zsh/.work_variables"
 [[ -f "$DOTFILES/zsh/.zshrc_arch" ]] && source "$DOTFILES/zsh/.zshrc_arch"

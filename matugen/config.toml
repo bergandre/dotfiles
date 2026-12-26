@@ -27,10 +27,50 @@ input_path = "~/.config/matugen/templates/mako-colors"
 output_path = "~/.config/mako/matugen-colors"
 post_hook = "makoctl reload"
 
+# no hook: a running pomotui-tui rereads the file itself
+[templates.pomotui]
+input_path = "~/.config/matugen/templates/pomotui-colors.toml"
+output_path = "~/.config/pomotui/colors.toml"
+
+# no hook: obsidian rereads its snippets itself; one template per theme, change it with the theme
+[templates.obsidian_tech]
+input_path = "~/.config/matugen/templates/obsidian-fallout.css"
+output_path = "~/Documents/obsidian/tech/.obsidian/snippets/matugen.css"
+
+[templates.obsidian_supernova_reborn]
+input_path = "~/.config/matugen/templates/obsidian-dracula.css"
+output_path = "~/Documents/obsidian/supernova-reborn/.obsidian/snippets/matugen.css"
+
+[templates.obsidian_gaming]
+input_path = "~/.config/matugen/templates/obsidian-everforest.css"
+output_path = "~/Documents/obsidian/gaming/.obsidian/snippets/matugen.css"
+
+[templates.obsidian_glava7]
+input_path = "~/.config/matugen/templates/obsidian-its.css"
+output_path = "~/Documents/obsidian/glava7/.obsidian/snippets/matugen.css"
+
+[templates.obsidian_languages]
+input_path = "~/.config/matugen/templates/obsidian-default.css"
+output_path = "~/Documents/obsidian/languages/.obsidian/snippets/matugen.css"
+
 # no live reload, thunderbird picks it up on restart
 [templates.thunderbird]
 input_path = "~/.config/matugen/templates/thunderbird.css"
 output_path = "~/repositories/dotfiles/thunderbird/chrome/userChrome.css"
+
+# no live reload, gtk apps read it on startup; the same file for gtk3 (blueman) and gtk4 (pavucontrol)
+[templates.gtk3]
+input_path = "~/.config/matugen/templates/gtk.css"
+output_path = "~/.config/gtk-3.0/gtk.css"
+
+[templates.gtk4]
+input_path = "~/.config/matugen/templates/gtk.css"
+output_path = "~/.config/gtk-4.0/gtk.css"
+
+# KDE color scheme, only for the apps that select it (easy effects); picked up on restart
+[templates.kde]
+input_path = "~/.config/matugen/templates/kde.colors"
+output_path = "~/.local/share/color-schemes/Matugen.colors"
 
 # -n: no restart, it would cut the music every wallpaper change; new colors show on the next spotify start
 [templates.spicetify]

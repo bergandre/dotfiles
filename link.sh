@@ -121,6 +121,10 @@ echo "spicetify config current_theme matugen color_scheme matugen"
 echo "spicetify apply"
 
 echo
+echo "# easy effects colors (the scheme comes from matugen), run once with easy effects closed:"
+echo "kwriteconfig6 --file easyeffectsrc --group UiSettings --key ColorScheme Matugen"
+
+echo
 echo "# keyd, run as root:"
 echo "sudo mkdir -p /etc/keyd"
 for CONF in "$DOTFILES"/keyd/*.conf; do

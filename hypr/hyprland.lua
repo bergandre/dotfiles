@@ -622,13 +622,23 @@ hl.window_rule({
 	workspace = "24 silent",
 })
 
--- see-through like ghostty; spotify (xwayland) has no transparent background, so the whole window fades
+-- see-through like ghostty: these apps have no transparent background of their own, so the whole window fades
+-- one value for all of them: active, inactive, fullscreen (solid)
 hl.window_rule({
-	name = "spotify_opacity",
+	name = "see_through",
 	match = {
-		class = "Spotify",
+		class = "Spotify|org.pulseaudio.pavucontrol|com.github.wwmm.easyeffects|blueman.*|org.mozilla.Thunderbird|TradeSkillMaster",
 	},
-	opacity = "0.85",
+	opacity = "0.85 0.85 1.0",
+})
+
+-- qutebrowser, obsidian: a lighter fade, there is a lot of text; the three values are active, inactive, fullscreen (solid for video)
+hl.window_rule({
+	name = "see_through_text",
+	match = {
+		class = "org.qutebrowser.qutebrowser|md.obsidian.Obsidian",
+	},
+	opacity = "0.9 0.9 1.0",
 })
 
 hl.window_rule({
@@ -742,6 +752,8 @@ hl.bind(mainMod .. " + " .. "Z", hl.dsp.send_shortcut({ mods = "CTRL", key = "Z"
 hl.bind(mainMod .. " + " .. "S", hl.dsp.send_shortcut({ mods = "CTRL", key = "S" }))
 hl.bind(mainMod .. " + " .. "F", hl.dsp.send_shortcut({ mods = "CTRL", key = "F" }))
 hl.bind(mainMod .. " + " .. "CTRL" .. " + " .. "S", hl.dsp.exec_cmd("grimblast copy area"))
+-- toggle solid / see-through for the focused window (e.g. windowed video); overrides the opacity rules until it closes
+hl.bind(mainMod .. " + " .. "O", hl.dsp.window.set_prop({ prop = "opaque", value = "toggle" }))
 hl.bind(mainMod .. " + " .. "CTRL" .. " + " .. "SHIFT" .. " + " .. "S", hl.dsp.exec_cmd("grimblast copy active"))
 hl.bind(mainMod .. " + " .. "SHIFT" .. " + " .. "F", hl.dsp.window.fullscreen_state({ internal = 0, client = 2 }))
 hl.bind(mainMod .. " + " .. "F", hl.dsp.window.fullscreen())

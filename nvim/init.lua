@@ -785,6 +785,19 @@ require("lazy").setup({
 				},
 			})
 
+			-- Virtual text never wraps, so show the full message in a float when resting on it
+			vim.api.nvim_create_autocmd("CursorHold", {
+				group = vim.api.nvim_create_augroup("diagnostic-float", { clear = true }),
+				callback = function()
+					-- only one such float fits per buffer, so don't replace an open hover (K)
+					local float = vim.b.lsp_floating_preview
+					if float and vim.api.nvim_win_is_valid(float) then
+						return
+					end
+					vim.diagnostic.open_float({ scope = "cursor", focus = false })
+				end,
+			})
+
 			-- LSP servers and clients are able to communicate to each other what features they support.
 			--  By default, Neovim doesn't support everything that is in the LSP specification.
 			--  When you add blink.cmp, luasnip, etc. Neovim now has *more* capabilities.

@@ -1,6 +1,13 @@
 #!/bin/bash
 # Author : me
 
+# random-wallpaper.sh off kpop | on kpop   switch a folder off or on (this machine only), then pick a new set
+# random-wallpaper.sh folders             what is on and off
+case $1 in
+  on|off) "$HOME/.local/bin/wallpaper-match.py" "$@" || exit 1 ;;
+  folders) exec "$HOME/.local/bin/wallpaper-match.py" folders ;;
+esac
+
 PORTRAIT_MONITOR=( "DP-1")
 ULTRAWIDE_MONITORS=( "DP-2" "DP-3" )
 ## Y2K vibes

@@ -4,6 +4,12 @@
 Prints four paths, one per line: ultrawide, ultrawide, portrait, 4k.
 One random ultrawide is the seed, the others are picked from those closest to it.
 Recently shown wallpapers are skipped.
+
+Folders can be switched off on this machine only (the list lives in ~/.config/wallpaper-off):
+  wallpaper-match.py off kpop     skip every folder named kpop, in all three pools
+  wallpaper-match.py on kpop      use it again
+  wallpaper-match.py folders      what is on and off, with the number of wallpapers
+  wallpaper-match.py skipped      the names being skipped, one per line (for scripts)
 """
 
 import json
@@ -22,7 +28,12 @@ POOLS = {
     "portrait": (ROOT / "portrait/2560x1440", 1),
     "tv": (ROOT / "3840x2160", 1),
 }
-SKIP_DIRS = {"archive", "gaming"}
+# never shown: this is where rejected wallpapers go
+ALWAYS_SKIP = {"archive"}
+# off until this machine says otherwise
+DEFAULT_OFF = {"gaming"}
+# folder names switched off on this machine, one per line; not in any repo, so every machine has its own
+OFF_FILE = Path(os.environ.get("XDG_CONFIG_HOME", Path.home() / ".config")) / "wallpaper-off"
 EXTENSIONS = {".jpg", ".jpeg", ".png", ".webp"}
 CACHE = Path(os.environ.get("XDG_CACHE_HOME", Path.home() / ".cache")) / "wallpaper-palettes.json"
 HISTORY = CACHE.with_name("wallpaper-history.json")
@@ -89,12 +100,44 @@ def distance(a, b):
     return cost + GREY_GAP * abs(colorfulness(a) - colorfulness(b))
 
 
-def wallpapers(directory):
+def switched_off():
+    try:
+        return set(OFF_FILE.read_text().split())
+    except OSError:
+        return set(DEFAULT_OFF)
+
+
+def wallpapers(directory, skip=None):
+    skip = ALWAYS_SKIP | switched_off() if skip is None else skip
     return sorted(
         path
         for path in directory.rglob("*")
-        if path.suffix.lower() in EXTENSIONS and not SKIP_DIRS & set(path.relative_to(directory).parts)
+        if path.suffix.lower() in EXTENSIONS and not skip & set(path.relative_to(directory).parts[:-1])
     )
+
+
+def switch(state, names):
+    off = switched_off()
+    off = off | set(names) if state == "off" else off - set(names)
+    OFF_FILE.parent.mkdir(parents=True, exist_ok=True)
+    OFF_FILE.write_text("".join(f"{name}\n" for name in sorted(off)))
+
+
+def show_folders():
+    """Every top folder of the pools and every folder switched off, then what is left per pool."""
+    off = switched_off()
+    counts = {}
+    for directory, _ in POOLS.values():
+        for path in wallpapers(directory, ALWAYS_SKIP):
+            parts = path.relative_to(directory).parts[:-1]
+            for name in set(parts[:1]) | (set(parts) & off):
+                counts[name] = counts.get(name, 0) + 1
+    for name in sorted(counts.keys() | off):
+        print(f"{'off' if name in off else 'on':4}{name:20}{counts.get(name, 0):4}")
+    print()
+    for slot, (directory, needed) in POOLS.items():
+        left = len(wallpapers(directory))
+        print(f"{slot:10}{left:4} left{'' if left >= needed else f', needs {needed}'}")
 
 
 def load_palettes(paths):
@@ -166,6 +209,16 @@ def pick_set(pools, palettes):
 
 
 def main():
+    command, names = (sys.argv[1:2] or [""])[0], sys.argv[2:]
+    if command in ("on", "off") and names:
+        switch(command, names)
+        return show_folders()
+    if command == "folders":
+        return show_folders()
+    if command == "skipped":
+        return print(*sorted(ALWAYS_SKIP | switched_off()), sep="\n")
+    if command:
+        sys.exit(__doc__)
     pools = {slot: wallpapers(directory) for slot, (directory, _) in POOLS.items()}
     for slot, paths in pools.items():
         if len(paths) < POOLS[slot][1]:

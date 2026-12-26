@@ -14,10 +14,16 @@ export PATH="$HOME/.cargo/bin:$PATH"
 USED=$(mktemp)
 trap 'rm -f "$USED"' EXIT
 
+# Folders switched off on this machine (wallpaper-match.py off <folder>), as find arguments
+SKIP=()
+load_skip() {
+  while read -r name; do SKIP+=( ! -path "*/$name/*" ); done < <("$PYTHON_VENV" "$MATCH" skipped)
+}
+
 # Pick random unused wallpapers from a directory (one unless a count is given)
 pick_random() {
   local dir="$1" count="${2:-1}"
-  find "$dir" -type f ! -ipath '*/gaming/*' ! -ipath '*/archive/*' ! -name '.DS_Store' \( \
+  find "$dir" -type f "${SKIP[@]}" ! -name '.DS_Store' \( \
     -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' -o -iname '*.webp' \
   \) 2>/dev/null | grep -vxF -f "$USED" | sort -R | head -n "$count"
 }
@@ -40,12 +46,21 @@ PYTHON_VENV="$HOME/.local/share/wallpaper-venv/bin/python"
 set_wallpaper() {
   "$PYTHON_VENV" "$SCRIPT_DIR/set-wallpaper-all-spaces.py" "$@"
 }
+MATCH="$SCRIPT_DIR/../user_scripts/wallpaper-match.py"
+
+# random-wallpaper.sh off kpop | on kpop   switch a folder off or on (this machine only), then pick a new set
+# random-wallpaper.sh folders             what is on and off
+case $1 in
+  on|off) "$PYTHON_VENV" "$MATCH" "$@" || exit 1 ;;
+  folders) exec "$PYTHON_VENV" "$MATCH" folders ;;
+esac
+load_skip
 
 # Wallpapers that share their main colors (ultrawide, ultrawide, portrait, 4k),
 # picked around one random wallpaper by the linux script
 SET=$(mktemp)
 trap 'rm -f "$USED" "$SET"' EXIT
-"$PYTHON_VENV" "$SCRIPT_DIR/../user_scripts/wallpaper-match.py" > "$SET"
+"$PYTHON_VENV" "$MATCH" > "$SET"
 
 # The next wallpaper of the set that lives in a directory, random when the set has none left
 pick_matching() {

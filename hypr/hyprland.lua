@@ -752,6 +752,8 @@ hl.window_rule({
 --░▀▀░░▀▀▀░▀░▀░▀▀░░▀▀▀
 
 hl.bind(mainMod .. " + " .. "T", hl.dsp.window.pin())
+-- toggle solid / see-through for the focused window (e.g. windowed video); overrides the opacity rules until it closes
+hl.bind(mainMod .. " + " .. "O", hl.dsp.window.set_prop({ prop = "opaque", value = "toggle" }))
 hl.bind(mainMod .. " + " .. "Tab", hl.dsp.window.cycle_next())
 hl.bind(mainMod .. " + " .. "C", hl.dsp.send_shortcut({ mods = "CTRL", key = "C" }))
 hl.bind(mainMod .. " + " .. "V", hl.dsp.send_shortcut({ mods = "CTRL", key = "V" }))
@@ -761,8 +763,6 @@ hl.bind(mainMod .. " + " .. "Z", hl.dsp.send_shortcut({ mods = "CTRL", key = "Z"
 hl.bind(mainMod .. " + " .. "S", hl.dsp.send_shortcut({ mods = "CTRL", key = "S" }))
 hl.bind(mainMod .. " + " .. "F", hl.dsp.send_shortcut({ mods = "CTRL", key = "F" }))
 hl.bind(mainMod .. " + " .. "CTRL" .. " + " .. "S", hl.dsp.exec_cmd("grimblast copy area"))
--- toggle solid / see-through for the focused window (e.g. windowed video); overrides the opacity rules until it closes
-hl.bind(mainMod .. " + " .. "O", hl.dsp.window.set_prop({ prop = "opaque", value = "toggle" }))
 hl.bind(mainMod .. " + " .. "CTRL" .. " + " .. "SHIFT" .. " + " .. "S", hl.dsp.exec_cmd("grimblast copy active"))
 hl.bind(mainMod .. " + " .. "SHIFT" .. " + " .. "F", hl.dsp.window.fullscreen_state({ internal = 0, client = 2 }))
 hl.bind(mainMod .. " + " .. "F", hl.dsp.window.fullscreen())
@@ -833,6 +833,28 @@ hl.bind(
 	rows_or(hl.dsp.layout("grow"), hl.dsp.window.resize({ x = 0, y = 20, relative = true })),
 	{ repeating = true }
 )
+
+-- same on hjkl
+hl.bind(
+	mainMod .. " + " .. "CTRL" .. " + " .. "H",
+	hl.dsp.window.resize({ x = -20, y = 0, relative = true }),
+	{ repeating = true }
+)
+hl.bind(
+	mainMod .. " + " .. "CTRL" .. " + " .. "J",
+	rows_or(hl.dsp.layout("grow"), hl.dsp.window.resize({ x = 0, y = 20, relative = true })),
+	{ repeating = true }
+)
+hl.bind(
+	mainMod .. " + " .. "CTRL" .. " + " .. "K",
+	rows_or(hl.dsp.layout("shrink"), hl.dsp.window.resize({ x = 0, y = -20, relative = true })),
+	{ repeating = true }
+)
+hl.bind(
+	mainMod .. " + " .. "CTRL" .. " + " .. "L",
+	hl.dsp.window.resize({ x = 20, y = 0, relative = true }),
+	{ repeating = true }
+)
 hl.bind(mainMod .. " + " .. "CTRL" .. " + " .. "0", hl.dsp.layout("reset"))
 
 hl.bind(mainMod .. " + " .. "mouse:272", hl.dsp.window.drag(), { mouse = true })
@@ -852,19 +874,25 @@ hl.bind(hyper .. " + " .. "SPACE", hl.dsp.exec_cmd("~/.config/waybar/scripts/med
 hl.bind(hyper .. " + " .. "UP", hl.dsp.exec_cmd("~/.config/waybar/scripts/media-toast.sh music volume 0.03+"))
 hl.bind(hyper .. " + " .. "DOWN", hl.dsp.exec_cmd("~/.config/waybar/scripts/media-toast.sh music volume 0.03-"))
 
+-- same on hjkl
+hl.bind(hyper .. " + " .. "H", hl.dsp.exec_cmd("~/.config/waybar/scripts/media-toast.sh music previous"))
+hl.bind(hyper .. " + " .. "J", hl.dsp.exec_cmd("~/.config/waybar/scripts/media-toast.sh music volume 0.03-"))
+hl.bind(hyper .. " + " .. "K", hl.dsp.exec_cmd("~/.config/waybar/scripts/media-toast.sh music volume 0.03+"))
+hl.bind(hyper .. " + " .. "L", hl.dsp.exec_cmd("~/.config/waybar/scripts/media-toast.sh music next"))
+
 hl.bind(hyper .. " + " .. "B", hl.dsp.exec_cmd("~/.config/waybar/scripts/spotify-like.sh"))
 
 -- youtube (firefox)
 
-hl.bind(hyper .. " + " .. "K", hl.dsp.exec_cmd("~/.config/waybar/scripts/media-toast.sh chromium play-pause"))
+hl.bind(hyper .. " + " .. "F1", hl.dsp.exec_cmd("~/.config/waybar/scripts/media-toast.sh chromium play-pause"))
+hl.bind(hyper .. " + " .. "F2", hl.dsp.exec_cmd("~/.config/waybar/scripts/media-toast.sh chromium position 5-"))
+hl.bind(hyper .. " + " .. "F3", hl.dsp.exec_cmd("~/.config/waybar/scripts/media-toast.sh chromium position 5+"))
+hl.bind(hyper .. " + " .. "F4", hl.dsp.exec_cmd("~/.config/waybar/scripts/media-toast.sh chromium volume .1-"))
+hl.bind(hyper .. " + " .. "F5", hl.dsp.exec_cmd("~/.config/waybar/scripts/media-toast.sh chromium volume .1+"))
 hl.bind(hyper .. " + " .. "N", hl.dsp.exec_cmd("~/.config/waybar/scripts/media-toast.sh chromium next"))
 hl.bind(hyper .. " + " .. "P", hl.dsp.exec_cmd("~/.config/waybar/scripts/media-toast.sh chromium previous"))
-hl.bind(hyper .. " + " .. "l", hl.dsp.exec_cmd("~/.config/waybar/scripts/media-toast.sh chromium position 5-"))
-hl.bind(hyper .. " + " .. "SEMICOLON", hl.dsp.exec_cmd("~/.config/waybar/scripts/media-toast.sh chromium position 5+"))
-hl.bind(hyper .. " + " .. "j", hl.dsp.exec_cmd("~/.config/waybar/scripts/media-toast.sh chromium volume .1-"))
-hl.bind(hyper .. " + " .. "i", hl.dsp.exec_cmd("~/.config/waybar/scripts/media-toast.sh chromium volume .1+"))
 
--- smart lights (lights.sh), super + shift: F1-F4 all of them, F5-F8 one each (hyper + F-keys belong to wow)
+-- smart lights (lights.sh), super + shift: F1-F4 all of them, F5-F8 one each (hyper + F1-F5 is youtube, F6-F10 wow)
 hl.bind(mainMod .. " + SHIFT + " .. "F1", hl.dsp.exec_cmd("~/.local/bin/lights.sh follow"))
 hl.bind(mainMod .. " + SHIFT + " .. "F2", hl.dsp.exec_cmd("~/.local/bin/lights.sh normie"))
 hl.bind(mainMod .. " + SHIFT + " .. "F3", hl.dsp.exec_cmd("~/.local/bin/lights.sh item all --toggle"))
@@ -963,6 +991,12 @@ hl.bind(mainMod .. " + " .. "right", hl.dsp.focus({ direction = "right" }))
 hl.bind(mainMod .. " + " .. "up", hl.dsp.focus({ direction = "up" }))
 hl.bind(mainMod .. " + " .. "down", hl.dsp.focus({ direction = "down" }))
 
+-- same on hjkl
+hl.bind(mainMod .. " + " .. "H", hl.dsp.focus({ direction = "left" }))
+hl.bind(mainMod .. " + " .. "J", hl.dsp.focus({ direction = "down" }))
+hl.bind(mainMod .. " + " .. "K", hl.dsp.focus({ direction = "up" }))
+hl.bind(mainMod .. " + " .. "L", hl.dsp.focus({ direction = "right" }))
+
 -- move window within workspace
 
 -- a lua layout only reorders on a directional move, so left in rows goes to the left monitor explicitly
@@ -973,7 +1007,16 @@ hl.bind(
 hl.bind(mainMod .. " + " .. "SHIFT" .. " + " .. "right", hl.dsp.window.move({ direction = "right" }))
 hl.bind(mainMod .. " + " .. "SHIFT" .. " + " .. "up", hl.dsp.window.move({ direction = "up" }))
 hl.bind(mainMod .. " + " .. "SHIFT" .. " + " .. "down", hl.dsp.window.move({ direction = "down" }))
-hl.bind(mainMod .. " + " .. "J", hl.dsp.layout("togglesplit"))
+
+-- same on hjkl
+hl.bind(
+	mainMod .. " + " .. "SHIFT" .. " + " .. "H",
+	rows_or(hl.dsp.window.move({ monitor = "l" }), hl.dsp.window.move({ direction = "left" }))
+)
+hl.bind(mainMod .. " + " .. "SHIFT" .. " + " .. "J", hl.dsp.window.move({ direction = "down" }))
+hl.bind(mainMod .. " + " .. "SHIFT" .. " + " .. "K", hl.dsp.window.move({ direction = "up" }))
+hl.bind(mainMod .. " + " .. "SHIFT" .. " + " .. "L", hl.dsp.window.move({ direction = "right" }))
+hl.bind(mainMod .. " + " .. "SHIFT" .. " + " .. "T", hl.dsp.layout("togglesplit"))
 
 -- tab switching, mac-style (translates to ctrl+pgup/pgdn)
 
@@ -984,6 +1027,16 @@ hl.bind(
 
 hl.bind(
 	mainMod .. " + " .. "ALT" .. " + " .. "right",
+	hl.dsp.send_shortcut({ mods = "CTRL", key = "Next", "activewindow" })
+)
+
+-- same on h / l
+hl.bind(
+	mainMod .. " + " .. "ALT" .. " + " .. "H",
+	hl.dsp.send_shortcut({ mods = "CTRL", key = "Prior", "activewindow" })
+)
+hl.bind(
+	mainMod .. " + " .. "ALT" .. " + " .. "L",
 	hl.dsp.send_shortcut({ mods = "CTRL", key = "Next", "activewindow" })
 )
 
@@ -1039,6 +1092,6 @@ hl.on("hyprland.start", function()
 	-- per-window keyd bindings (keyd/app/app.conf), needs the keyd group
 	hl.exec_cmd("keyd-application-mapper -d")
 	hl.exec_cmd("bottles-cli run -b bottleNetV12 -p 'Battle.net'")
-end)
 	-- Futaba desktop pet (~/repositories/desktop-pet)
 	hl.exec_cmd("~/.cargo/bin/desktop-pet")
+end)

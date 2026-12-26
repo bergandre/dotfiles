@@ -265,7 +265,7 @@ return function(hyper, monitor)
 
 	local keys = {
 		"1", "2", "3", "4", "5", "6", "7", "8", "9", "0", "minus", "equal",
-		"Q", "E", "R", "T", "Y", "F", "G", "H", "Z", "X", "C", "V", "B",
+		"Q", "E", "R", "T", "Y", "F", "G", "Z", "X", "C", "V", "B",
 		"F7", "F8", "F9", "F10",
 		"mouse:275", "mouse:276", -- mouse back / forward
 		"mouse_down", "mouse_up", -- wheel up / down

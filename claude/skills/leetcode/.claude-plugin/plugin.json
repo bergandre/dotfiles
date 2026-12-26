@@ -1,0 +1,12 @@
+{
+  "$schema": "https://anthropic.com/claude-code/plugin.schema.json",
+  "name": "leetcode",
+  "version": "0.3.0",
+  "description": "LeetCode practice in Java without spoilers: a toolbox of what the language offers per theme, lookup of a tool by intent, a teacher that goes through a theme step by step, a tutor for when the code does not work, and a review of the solved problem that is saved as a note",
+  "author": {
+    "name": "bergandre"
+  },
+  "skills": [
+    "./skills/"
+  ]
+}

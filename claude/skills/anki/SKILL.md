@@ -41,6 +41,25 @@ One card = one fact, and the side to recall is short (a few words). A fact that 
 paragraph is a note, not a card. Show the list of planned cards (front → answer) and get a
 yes before writing more than ten.
 
+## Code knowledge (`tech` vault)
+
+Agreed with the user; wins over section 2 for these cards.
+
+- Cards come from the user's mistakes in a chat quiz, not from a whole topic.
+- Each card needs the user's yes.
+- Knew the method, wrong result: front is an expression, back is its result.
+  Could not recall the method: front is the task, back is the method.
+- Claude fills in the result (verified by running it). The user words the rule;
+  Claude checks it is correct and does not rewrite it.
+
+Queue: `<topic>/ai notes.md`, section `## To cards`.
+
+- Any chat that quizzes the user or finds a gap adds one line per gap: the fact or
+  expression, and what went wrong in brackets. No card yet, no need to ask.
+- When the user wants to make cards, go through the queue one line at a time: propose the
+  front, get the rule in the user's words, write the card, delete the line.
+  "No" deletes the line too; "later" keeps it.
+
 ## 3. The card
 
 One note per card, named after the front. No frontmatter: the tag is the first line.

@@ -106,6 +106,19 @@ vim.api.nvim_set_hl(0, "NeoTreeNormalNC", { bg = "none" })
 --  See `:help hlsearch`
 vim.keymap.set("n", "<Esc>", "<cmd>nohlsearch<CR>")
 
+-- Delete/change into the black hole register ("_) so the yanked text survives; visual x and X (whole line) still cut
+vim.keymap.set({ "n", "x" }, "d", '"_d')
+vim.keymap.set({ "n", "x" }, "c", '"_c')
+vim.keymap.set("n", "D", '"_D')
+vim.keymap.set("n", "C", '"_C')
+vim.keymap.set("n", "x", '"_x')
+vim.keymap.set("n", "X", "dd", { desc = "Cut line" })
+
+-- On an empty line, i enters insert with the right indent (cc recalculates it)
+vim.keymap.set("n", "i", function()
+	return vim.v.count == 0 and vim.bo.modifiable and vim.api.nvim_get_current_line() == "" and '"_cc' or "i"
+end, { expr = true })
+
 -- Diagnostic keymaps
 vim.keymap.set("n", "<leader>q", vim.diagnostic.setloclist, { desc = "Open diagnostic [Q]uickfix list" })
 

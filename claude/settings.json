@@ -94,6 +94,11 @@
     }
   },
   "awaySummaryEnabled": false,
+  "voice": {
+    "enabled": true,
+    "mode": "hold"
+  },
   "theme": "custom:wow-dungeon",
-  "switchModelsOnFlag": true
+  "switchModelsOnFlag": true,
+  "voiceEnabled": true
 }

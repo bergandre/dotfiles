@@ -738,6 +738,15 @@ hl.window_rule({
 	workspace = "special:magic silent",
 })
 
+-- Mate Engine (desktop pet): float on creation, it positions itself afterwards
+hl.window_rule({
+	name = "mateengine_float",
+	match = {
+		class = "MateEngineX.x86_64",
+	},
+	float = true,
+})
+
 --░█▀▄░▀█▀░█▀█░█▀▄░█▀▀
 --░█▀▄░░█░░█░█░█░█░▀▀█
 --░▀▀░░▀▀▀░▀░▀░▀▀░░▀▀▀
@@ -1031,3 +1040,5 @@ hl.on("hyprland.start", function()
 	hl.exec_cmd("keyd-application-mapper -d")
 	hl.exec_cmd("bottles-cli run -b bottleNetV12 -p 'Battle.net'")
 end)
+	-- Futaba desktop pet (~/repositories/desktop-pet)
+	hl.exec_cmd("~/.cargo/bin/desktop-pet")

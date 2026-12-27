@@ -10,9 +10,13 @@ Notes are in English.
 ## What Claude may change in Spotify
 
 - **`AI:` playlists** (name starts with `AI: `) are Claude's: add, reorder and remove
-  tracks freely. Every playlist Claude creates gets this prefix and is private.
-- **The user's playlists** (no prefix) are read-only. Change one only when the user
-  asks for that change on that playlist.
+  tracks freely. The prefix means discovery: Claude's picks, not yet proven.
+  Every playlist Claude creates gets it and is private, except a keeper.
+- **Keepers** (no prefix, listed under "Keeper and discovery pairs") hold only tracks
+  the user liked. Claude adds new likes to them on a refresh and never adds its own
+  picks; removing a track needs the user's ok.
+- **The user's other playlists** (no prefix) are read-only. Change one only when the
+  user asks for that change on that playlist.
 - **Deleting a playlist** (`unfollow_playlist`), `AI:` or not: only with the user's
   explicit permission for that playlist.
 - **Likes, saved albums, follows:** read freely, never write unless the user asks
@@ -35,7 +39,8 @@ Notes are in English.
   - Likes in the window: `get_saved_tracks`, newest first, down to the section date
     (`added_at`). A like of any track by the artist counts, not only the picked one.
   - `hit` - a track by the artist was liked in the window, or 10+ plays in it, or
-    the user said they liked it
+    the user said they liked it. For a playlist used as background (mood
+    "coding", "focus") plays only show that it ran: there only a like counts.
   - `tried` - 1-9 plays in the window
   - `ignored` - 0 plays in the window
   - `rejected` - the user said so; never overwritten by the others
@@ -43,6 +48,21 @@ Notes are in English.
   rainy day", "gym", "coding at night"). A direction is not good or bad on its own,
   it works or fails for a mood, so a verdict the user gives is written with its mood
   when they name one ("rejected (mood: ...)"), and each session records its mood.
+
+## Keeper and discovery pairs
+
+A direction the user listens to for good has two playlists:
+
+| Keeper (liked only) | Discovery (Claude's picks) | Note |
+|---|---|---|
+| `hypnotic techno` | `AI: hypnotic techno` | `mu/discover/hypnotic techno.md` |
+
+The user plays the keeper with Smart Shuffle and likes what stands out; new music
+arrives through the `AI:` one. "Refresh <name>" is step 5 of the `playlist` skill.
+
+Permanent `AI:` playlists without a keeper (`AI: berlin techno`, `AI: hard techno`,
+`AI: trance`) follow the older rule: liked tracks stay, the rest is swapped. When one
+collects likes, offer to give it a keeper; create it only after a yes, then add a row.
 
 ## Replacing the contents of a rolling playlist
 

@@ -38,6 +38,24 @@ return {
 			end
 		end
 
+		-- start Java files with java.util.* like leetcode.nvim does. meatcode only seeds imports for
+		-- python, in a local function; closures share upvalues, so replacing it through reset()
+		-- also covers opening a new problem
+		local reset = require("meatcode.ui.problem").reset
+		for i = 1, debug.getinfo(reset, "u").nups do
+			local name, seed = debug.getupvalue(reset, i)
+			if name == "editor_seed" then
+				debug.setupvalue(reset, i, function(s, code)
+					code = seed(s, code)
+					if s.lang == "java" and not ("\n" .. code):find("\n%s*import%s") then
+						code = "import java.util.*;\n\n" .. code:gsub("^%s+", "")
+					end
+					return code
+				end)
+				break
+			end
+		end
+
 		require("meatcode").setup(opts)
 	end,
 }

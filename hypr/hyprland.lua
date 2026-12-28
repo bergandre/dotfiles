@@ -905,6 +905,8 @@ hl.bind(mainMod .. " + SHIFT + " .. "F8", hl.dsp.exec_cmd("~/.local/bin/lights.s
 
 -- waybar sits on the overlay layer (above fullscreen games): hyper + O shows/hides it
 hl.bind(hyper .. " + " .. "O", hl.dsp.exec_cmd("pkill -SIGUSR1 waybar"))
+-- hyper + I calls / dismisses the desktop pet (~/repositories/desktop-pet), she is not autostarted
+hl.bind(hyper .. " + " .. "I", hl.dsp.exec_cmd("pkill -x desktop-pet || ~/.cargo/bin/desktop-pet"))
 
 -- keyboard volume keys -> default sink (whatever output is active), capped at 100%
 
@@ -1092,6 +1094,4 @@ hl.on("hyprland.start", function()
 	-- per-window keyd bindings (keyd/app/app.conf), needs the keyd group
 	hl.exec_cmd("keyd-application-mapper -d")
 	hl.exec_cmd("bottles-cli run -b bottleNetV12 -p 'Battle.net'")
-	-- Futaba desktop pet (~/repositories/desktop-pet)
-	hl.exec_cmd("~/.cargo/bin/desktop-pet")
 end)

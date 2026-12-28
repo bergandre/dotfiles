@@ -57,5 +57,20 @@ return {
 		end
 
 		require("meatcode").setup(opts)
+
+		-- the desktop pet reacts to the verdict; meatcode has no hook for it
+		for _, backend in ipairs(require("meatcode.providers").all()) do
+			local submit = backend.submit
+			backend.submit = function(problem, meta, code, l, cb)
+				return submit(problem, meta, code, l, function(err, data)
+					if not err then
+						vim.schedule(function()
+							require("custom.pet").judged(backend.normalize_submission(data).accepted)
+						end)
+					end
+					return cb(err, data)
+				end)
+			end
+		end
 	end,
 }

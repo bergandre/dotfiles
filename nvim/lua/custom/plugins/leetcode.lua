@@ -26,6 +26,18 @@ return {
 					vim.fn.mkdir(home .. "/.git", "p")
 					vim.fn.chdir(home)
 				end,
+				-- the desktop pet reacts to the verdict of a submit (not of a test run)
+				function()
+					local interpreter = require("leetcode.api.interpreter")
+					local handle_item = interpreter.handle_item
+					interpreter.handle_item = function(self, item)
+						item = handle_item(self, item)
+						if item._.submission then
+							require("custom.pet").judged(item._.success)
+						end
+						return item
+					end
+				end,
 			},
 		},
 	},

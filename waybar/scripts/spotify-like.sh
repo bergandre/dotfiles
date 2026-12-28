@@ -46,7 +46,9 @@ fi
 # nerd font glyphs: heart, heart outline
 case $after in
   "$before") head=$'\U000f02d5  Like toggled' ;;
-  *true*)    head=$'\U000f02d1  Liked' ;;
+  *true*)    head=$'\U000f02d1  Liked'
+             # the desktop pet cheers (custom event on hyprland's socket2, ignored when she is away)
+             hyprctl -q dispatch 'hl.dsp.event("spotify-liked")' ;;
   *)         head=$'\U000f02d5  Unliked' ;;
 esac
 

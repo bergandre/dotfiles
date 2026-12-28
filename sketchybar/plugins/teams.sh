@@ -24,25 +24,6 @@ case $status in
   *)                         label=offline;   color=$RED ;;
 esac
 
-# a call without a calendar event: "call 13m" (a meeting of an event is in the calendar pill, plugins/calendar.sh)
-# call window: a teams window without " | " in its title ("Chat | ..." is the main one); calendar.sh writes
-# calendar-joined when it is an event, and keeps teams-meeting, when the window showed up
-tmp=${TMPDIR:-/tmp}
-meeting=$(/opt/homebrew/bin/yabai -m query --windows 2>/dev/null \
-  | /opt/homebrew/bin/jq -r '.[] | select(.app == "Microsoft Teams" and .role == "AXWindow" and .title != "" and (.title | contains(" | ") | not)) | .title' | head -1)
-if [ -n "$meeting" ]; then
-  [ -f "$tmp/teams-meeting" ] || date +%s > "$tmp/teams-meeting"
-  if [ "$(cut -f4 "$tmp/calendar-joined" 2>/dev/null)" != "$meeting" ]; then
-    mins=$(( ($(date +%s) - $(cat "$tmp/teams-meeting")) / 60 ))
-    if (( mins >= 60 )); then
-      label="call $(( mins / 60 ))h$(printf '%02d' $(( mins % 60 )))m"
-    else
-      label="call ${mins}m"
-    fi
-    color=$RED
-  fi
-fi
-
 # afk: time since the last input
 idle=$(ioreg -c IOHIDSystem | awk '/HIDIdleTime/ { print int($NF / 1e9); exit }')
 if (( idle >= 3600 )); then

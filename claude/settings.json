@@ -94,6 +94,7 @@
     }
   },
   "awaySummaryEnabled": false,
+  "promptSuggestionEnabled": false,
   "voice": {
     "enabled": true,
     "mode": "hold"
